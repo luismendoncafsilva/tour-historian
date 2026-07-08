@@ -1,0 +1,22 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Vector store + caches
+.chroma/
+chroma/
+.cache/
+fixtures_cache/
+
+# OS
+.DS_Store
+Thumbs.db

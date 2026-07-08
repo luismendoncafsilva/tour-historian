@@ -1,0 +1,54 @@
+{
+  "id": "tdf2024-s14",
+  "name": "2024 Tour de France — Stage 14 (Pau → Saint-Lary-Soulan Pla d'Adet)",
+  "date": "2024-07-13",
+  "distance_km": 151.9,
+  "profile": "high mountain",
+  "start_list": [
+    "Tadej Pogačar",
+    "Jonas Vingegaard",
+    "Remco Evenepoel",
+    "Adam Yates",
+    "Mikel Landa",
+    "Giulio Ciccone"
+  ],
+  "sources": [
+    {
+      "id": "s_official",
+      "name": "Official stage 14 classification",
+      "authority": 3,
+      "note": "DEVELOPMENT FIXTURE — values reflect the model's best knowledge of this stage. Verify against the official ASO results before using in a real, published analysis. For engine development, only internal consistency matters (claims are checked against THIS fixture)."
+    },
+    {
+      "id": "s_racecenter",
+      "name": "Race-center timing data",
+      "authority": 2
+    },
+    {
+      "id": "s_report",
+      "name": "Race report / commentary",
+      "authority": 1
+    },
+    {
+      "id": "s_kb",
+      "name": "Tactics & rider knowledge base",
+      "authority": 0
+    }
+  ],
+  "facts": [
+    { "id": "f_winner", "category": "result", "key": "stage_winner", "value": "Tadej Pogačar", "source_id": "s_official", "detail": "Won solo at the summit." },
+    { "id": "f_second", "category": "result", "key": "stage_second", "value": "Jonas Vingegaard", "source_id": "s_official" },
+    { "id": "f_third", "category": "result", "key": "stage_third", "value": "Remco Evenepoel", "source_id": "s_official" },
+    { "id": "f_margin", "category": "result", "key": "winning_margin_over_second_s", "value": "39", "source_id": "s_racecenter", "detail": "Seconds ahead of the second-placed rider at the line." },
+    { "id": "f_gc_leader", "category": "gc", "key": "gc_leader_after_stage", "value": "Tadej Pogačar", "source_id": "s_official" },
+    { "id": "f_gc_second", "category": "gc", "key": "gc_second_after_stage", "value": "Jonas Vingegaard", "source_id": "s_official" },
+    { "id": "f_gc_gap", "category": "gc", "key": "gc_gap_leader_to_second_s", "value": "115", "source_id": "s_racecenter", "detail": "Overall gap, leader to second, after the stage (seconds)." },
+    { "id": "f_profile", "category": "route", "key": "stage_profile", "value": "high mountain", "source_id": "s_official" },
+    { "id": "f_distance", "category": "route", "key": "distance_km", "value": "151.9", "source_id": "s_official" },
+    { "id": "f_final_climb", "category": "route", "key": "final_climb", "value": "Pla d'Adet (Saint-Lary-Soulan)", "source_id": "s_official", "detail": "Hors-catégorie summit finish." },
+    { "id": "f_final_climb_cat", "category": "route", "key": "final_climb_category", "value": "hors catégorie", "source_id": "s_official" },
+    { "id": "f_prior_climbs", "category": "route", "key": "prior_categorized_climbs", "value": "Col du Tourmalet; Hourquette d'Ancizan", "source_id": "s_official", "detail": "Major climbs before the final ascent." },
+    { "id": "f_attack", "category": "event", "key": "decisive_move", "value": "Pogačar attacked on the final climb to Pla d'Adet and rode away solo.", "source_id": "s_report" },
+    { "id": "f_break", "category": "event", "key": "breakaway_outcome", "value": "The day's breakaway was caught before the final climb.", "source_id": "s_report" }
+  ]
+}

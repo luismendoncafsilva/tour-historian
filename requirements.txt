@@ -1,0 +1,19 @@
+# Agent graph (gather -> write -> critic -> finalize)
+langgraph>=0.2
+langchain-core>=0.3
+langchain-anthropic>=0.2
+
+# Hybrid retrieval: vector store for the tactics/rider KB only
+# (chromadb ships a default ONNX MiniLM embedder — no torch needed)
+chromadb>=0.5
+
+# Observability (tracing only — not evals)
+langfuse>=2.0
+
+# Data model + config + render
+pydantic>=2.6
+python-dotenv>=1.0
+jinja2>=3.1
+
+# Tests
+pytest>=8.0
