@@ -10,10 +10,13 @@ deterministic.
 from __future__ import annotations
 
 import json
-from typing import Callable, Optional
+from typing import TYPE_CHECKING, Callable, Optional
 
 from . import cache
 from .schemas import ClaimLabel, Stage
+
+if TYPE_CHECKING:  # avoid importing chroma-adjacent module at runtime unless used
+    from .retrieval import SourcePacket
 
 DEFAULT_MODEL = "claude-opus-4-8"
 
@@ -81,8 +84,19 @@ class Judge:
         self._call_fn = call_fn
         self.use_cache = use_cache
 
-    def judge_sentence(self, sentence: str, stage: Stage) -> JudgeResult:
-        user = f"{_facts_block(stage)}\n\nSENTENCE TO CLASSIFY:\n{sentence}"
+    def judge_sentence(self, sentence: str, stage: Stage,
+                       packet: "Optional[SourcePacket]" = None) -> JudgeResult:
+        """Judge one sentence. With a `packet`, KB chunks are citable context too."""
+        if packet is not None:
+            from .retrieval import packet_block
+
+            context = packet_block(packet)
+            citable = packet.citable_ids()
+        else:
+            context = _facts_block(stage)
+            citable = {f.id for f in stage.facts}
+
+        user = f"{context}\n\nSENTENCE TO CLASSIFY:\n{sentence}"
 
         raw: Optional[str] = None
         if self.use_cache:
@@ -94,10 +108,10 @@ class Judge:
 
         data = json.loads(raw)
         cited = data.get("cited_fact_id") or None
-        # A grounded verdict must cite a fact that actually exists; if the judge
+        # A grounded verdict must cite a source that actually exists; if the judge
         # cites a phantom id, the sentence is NOT traceable -> downgrade.
         label = ClaimLabel(data["label"])
-        if cited is not None and stage.source(cited) is None and all(f.id != cited for f in stage.facts):
+        if cited is not None and cited not in citable:
             cited = None
         if label in (ClaimLabel.DIRECTLY_SUPPORTED, ClaimLabel.REASONABLE_INFERENCE) and cited is None:
             label = ClaimLabel.SPECULATIVE
