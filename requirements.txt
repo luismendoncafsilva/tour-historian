@@ -1,3 +1,6 @@
+# Claude SDK (verifier judge + writer)
+anthropic>=0.40
+
 # Agent graph (gather -> write -> critic -> finalize)
 langgraph>=0.2
 langchain-core>=0.3

@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\":\"reasonable_inference\",\"cited_fact_id\":\"f_attack\",\"rationale\":\"Facts confirm Poga\u010dar attacked on the final climb (f_attack), won solo by 39s over Vingegaard (f_margin), and holds the GC lead (f_gc_leader). Framing this as converting the summit finish into a GC gain over Vingegaard is a defensible tactical reading anchored in these facts, though 'rather than waiting' is interpretive.\"}"
+}
