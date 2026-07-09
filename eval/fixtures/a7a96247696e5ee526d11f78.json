@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\": \"reasonable_inference\", \"cited_fact_id\": \"f_third\", \"rationale\": \"Evenepoel's third place is directly supported by f_third; the claim that he did not match the two leaders on the steepest terrain follows from finishing behind Poga\u010dar (solo winner) and Vingegaard (second at 39s), a defensible reading rather than a stated fact.\"}"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\":\"directly_supported\",\"cited_fact_id\":\"f_break\",\"rationale\":\"The fact states the breakaway was caught before the final climb; the sentence restates this and draws the direct entailment that GC riders raced each other, consistent with f_final_climb_cat and f_attack.\"}"
+}

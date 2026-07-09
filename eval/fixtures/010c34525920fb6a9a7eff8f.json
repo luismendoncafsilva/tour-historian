@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\": \"contradicted\", \"cited_fact_id\": \"f_profile\", \"rationale\": \"The sentence claims a flat sprinters' stage, but the facts state it was a high mountain stage with a hors-cat\u00e9gorie summit finish at Pla d'Adet.\"}"
+}

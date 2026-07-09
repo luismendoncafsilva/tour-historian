@@ -44,8 +44,40 @@ pip install -r requirements.txt
 cp .env.example .env   # then fill in keys (rotate the leaked ones first)
 ```
 
-## Status
+## Results (stage tdf2024-s14, measured)
 
-Scaffolding + data model in place. Build order is verifier-first: prove the
-sentence-verifier against a hand-labeled gold set **before** building the writer/agent.
-See [PLAN.md](PLAN.md) → "Build order".
+| metric | number |
+|---|---|
+| Verifier agreement vs hand-labeled gold set (held-out, scored once) | **8/8 = 100%** (bar: 80%) |
+| Grounding pass rate, critic OFF (baseline) | 89% |
+| Grounding pass rate, critic ON | **100%** (+11%) |
+| Rewrites needed | 1 (the critic caught an unsupported causal claim and forced a fix) |
+
+Regenerate everything end-to-end:
+
+```bash
+python eval/run_baseline.py            # both arms + reports/tdf2024-s14.md
+python eval/run_verifier_eval.py --split tune   # verifier eval (iterate freely)
+pytest tests/ -q                        # 31 tests, no API (judge stubbed + fixtures)
+```
+
+Reruns are deterministic and free: every model response is cached as a committed
+fixture in `eval/fixtures/` (sampling params are removed on current Claude models,
+so the cache — not temperature — is the reproducibility mechanism).
+
+## Architecture
+
+- `src/tdf_analyst/schemas.py` — authority-ranked sources, keyed facts, 4-label taxonomy,
+  derived grounding + insight metrics (one definition of "the number")
+- `src/tdf_analyst/retrieval.py` — hybrid: **facts are keyed lookups (never semantic)**;
+  the chroma vector store serves only the tactics/rider KB
+- `src/tdf_analyst/deterministic.py` + `judge.py` + `verify.py` — the sentence-verifier:
+  conservative rules first, schema-constrained Claude judge for interpretive claims;
+  phantom citations are downgraded, never trusted
+- `src/tdf_analyst/graph.py` — LangGraph `gather → write → critic → finalize`, rewrites
+  capped at 2, flag-and-ship on exhaustion (low-confidence banner, nothing hidden)
+- `src/tdf_analyst/tracing.py` — thin Langfuse spans per node (tracing only, no-op
+  without keys)
+- `eval/` — gold set (tune/holdout split), verifier eval, baseline harness, fixtures
+
+See [PLAN.md](PLAN.md) for the full eng-reviewed plan and decision log.

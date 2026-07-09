@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\": \"contradicted\", \"cited_fact_id\": \"f_final_climb\", \"rationale\": \"The facts state the stage ended with an hors-cat\u00e9gorie summit finish at Pla d'Adet and Poga\u010dar won solo, directly contradicting a bunch sprint on a flat run-in.\"}"
+}

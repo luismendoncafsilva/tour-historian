@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\":\"speculative\",\"cited_fact_id\":\"kb_softening_climbs\",\"rationale\":\"While the attack (f_attack) and the softening concept (kb_softening_climbs) are real, the sentence asserts a specific causal claim that rivals had 'little collective firepower to organise a chase' and that this is precisely why the attack succeeded. No fact establishes the state of rivals' teams or that a chase failed due to depleted support; this is an unsupported tactical inference dressed as causation.\"}"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\":\"directly_supported\",\"cited_fact_id\":\"f_attack\",\"rationale\":\"The facts state Poga\u010dar attacked on the final climb and rode away solo (f_attack) and won solo at the summit (f_winner), directly supporting the sentence.\"}"
+}
