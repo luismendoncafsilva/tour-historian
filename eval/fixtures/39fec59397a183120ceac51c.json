@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\":\"reasonable_inference\",\"cited_fact_id\":\"f_gc_unchanged\",\"rationale\":\"The claim that the stage had no bearing on GC is directly supported by f_gc_unchanged, and combined with the flat/sprint profile (f_profile) it is a defensible tactical reading that GC riders had little reason to force selections. The motive assertion goes slightly beyond the facts but follows from them.\"}"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\":\"directly_supported\",\"cited_fact_id\":\"f_third\",\"rationale\":\"The fact states Lipowitz finished third, which the sentence directly restates.\"}"
+}

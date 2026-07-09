@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\":\"reasonable_inference\",\"cited_fact_id\":\"f_second\",\"rationale\":\"f_second confirms Izagirre took second, and f_winner states Bardet won from a reduced group on the uphill finish, supporting the inference that the finish was decided by a small selection rather than a mass sprint.\"}"
+}

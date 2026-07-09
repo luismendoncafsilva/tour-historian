@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\": \"contradicted\", \"cited_fact_id\": \"f_profile\", \"rationale\": \"The facts state the stage was high mountain with an HC summit finish at Hautacam, directly contradicting the claim of a flat sprint finish with no categorized climbs.\"}"
+}

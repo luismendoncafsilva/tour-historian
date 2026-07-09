@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\": \"contradicted\", \"cited_fact_id\": \"f_crash\", \"rationale\": \"The sentence claims no crash incidents, but f_crash states a crash occurred inside the final 3 km, and f_winner indicates the win came from a reduced group on an uphill finish, not a bunch sprint.\"}"
+}

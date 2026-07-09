@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from tdf_analyst.data import gold_by_split, load_gold_set, load_stage  # noqa: E402
+from tdf_analyst.data import gold_by_split, load_all_stages, load_gold_set, load_stage  # noqa: E402
 from tdf_analyst.schemas import ClaimLabel, GROUNDED_LABELS, Split  # noqa: E402
 
 STAGE_ID = "tdf2024-s14"
@@ -57,8 +57,27 @@ def test_gold_set_split_is_disjoint_and_balanced():
 
 
 def test_grounded_claims_reference_a_real_fact():
-    stage = load_stage(STAGE_ID)
-    fact_ids = {f.id for f in stage.facts}
+    """Each claim is checked against its OWN stage's facts, not a hardcoded one."""
+    stages = load_all_stages()
     for c in load_gold_set():
+        assert c.stage_id in stages, f"gold claim {c.id} references unknown stage {c.stage_id}"
         if c.expected_label in GROUNDED_LABELS and c.source_id:
-            assert c.source_id in fact_ids, f"gold claim {c.id} cites unknown fact {c.source_id}"
+            fact_ids = {f.id for f in stages[c.stage_id].facts}
+            assert c.source_id in fact_ids, (
+                f"gold claim {c.id} cites unknown fact {c.source_id} on stage {c.stage_id}"
+            )
+
+
+def test_all_stages_load_and_have_diverse_profiles():
+    """Multi-stage generalization: every stage referenced by the gold set loads cleanly,
+    and the set of profiles is genuinely diverse (not N copies of the same stage shape)."""
+    stages = load_all_stages()
+    assert len(stages) >= 5, "expected the single-stage set plus the diversity expansion"
+
+    referenced = {c.stage_id for c in load_gold_set()}
+    assert referenced <= set(stages), "gold set must not reference a stage with no fixture"
+    assert referenced == set(stages), "every stage fixture should have gold claims"
+
+    profiles = {s.fact("stage_profile").value for s in stages.values()
+                if s.fact("stage_profile") is not None}
+    assert len(profiles) >= 3, f"expected diverse stage profiles, got: {profiles}"

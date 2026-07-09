@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\": \"speculative\", \"cited_fact_id\": null, \"rationale\": \"No fact mentions any injury, crash, or health condition for Vingegaard. This is an unsupported assertion about the rider's physical state.\"}"
+}

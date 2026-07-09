@@ -12,9 +12,15 @@ Usage (from repo root, venv active):
 from __future__ import annotations
 
 import argparse
+import io
 import sys
 from collections import Counter
 from pathlib import Path
+
+# Windows consoles default to cp1252, which can't encode accented rider names
+# (Pogačar, etc.) — force UTF-8 stdout so the eval never crashes on its own output.
+if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 

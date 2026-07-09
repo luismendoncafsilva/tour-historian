@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\":\"reasonable_inference\",\"cited_fact_id\":\"f_leadout\",\"rationale\":\"The leadout positioning and breakaway catch are directly supported (f_leadout, f_breakaway), while 'the day always pointed toward a bunch sprint' is a defensible reading given the flat/sprint profile and the reduced bunch sprint outcome.\"}"
+}

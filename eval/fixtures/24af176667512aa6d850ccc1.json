@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\":\"directly_supported\",\"cited_fact_id\":\"f_attack\",\"rationale\":\"The sentence restates f_attack (Poga\u010dar attacked inside final 3 km and rode away solo) and f_final_climb (Hautacam is HC), directly entailed by the facts.\"}"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\":\"reasonable_inference\",\"cited_fact_id\":\"f_leadout\",\"rationale\":\"Facts confirm Philipsen won ahead of Groenewegen and Girmay (f_winner, f_second, f_third) and that his team's leadout put him on the front wheel inside 200m (f_leadout). The claim that this position let him open his sprint at the optimal moment and hold off the others is a defensible tactical reading anchored in the leadout fact, though 'optimal moment' goes slightly beyond the literal facts.\"}"
+}

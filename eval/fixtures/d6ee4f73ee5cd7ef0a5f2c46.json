@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\":\"directly_supported\",\"cited_fact_id\":\"f_crash\",\"rationale\":\"The sentence restates f_crash, which states a crash inside the final 3 km affected part of the peloton, including some GC riders.\"}"
+}

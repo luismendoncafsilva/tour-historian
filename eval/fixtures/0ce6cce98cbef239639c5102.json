@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\":\"speculative\",\"cited_fact_id\":null,\"rationale\":\"While Groenewegen's second place is a fact (f_second), the sentence attributes this to his team's leadout getting him close to Philipsen's wheel. No fact describes Groenewegen's team leadout or the finishing margins; the only leadout mentioned is Philipsen's. The tactical explanation is unsupported speculation.\"}"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\":\"contradicted\",\"cited_fact_id\":\"f_context\",\"rationale\":\"The stage was Monaco to Nice, replacing the traditional Champs-\u00c9lys\u00e9es procession because Paris hosted the Olympics, so it did not finish on the Champs-\u00c9lys\u00e9es.\"}"
+}

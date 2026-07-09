@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\": \"speculative\", \"cited_fact_id\": \"f_profile\", \"rationale\": \"While the ITT format (f_profile) is factual and a solo effort against the clock is a defensible characterization, the sentence's core claim\u2014that Poga\u010dar's final OVERALL margin 'came down to pacing and position, not any tactical response to a direct attack'\u2014is an unsupported causal interpretation. The overall gap of 371s (f_gc_gap) was built across the entire race, and the facts say nothing about attacks, tactics, or what determined the margin.\"}"
+}

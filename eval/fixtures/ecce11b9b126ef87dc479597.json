@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\":\"reasonable_inference\",\"cited_fact_id\":\"f_breakaway\",\"rationale\":\"Combines the fact that the breakaway was caught with ~3km left [f_breakaway] and the decisive leadout [f_leadout] to conclude the outcome depended on leadout organization rather than the (now-caught) breakaway \u2014 a defensible tactical reading anchored in those facts.\"}"
+}

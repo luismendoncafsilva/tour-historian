@@ -31,6 +31,9 @@ class RuleVerdict:
 
 
 _WIN_WORDS = re.compile(r"\b(won|winner|victory|victorious)\b", re.IGNORECASE)
+#: "won the GC / overall / general classification" is a DIFFERENT fact (gc_leader_after_stage)
+#: than "won the stage" (stage_winner) — defer rather than check the wrong fact.
+_GC_WIN_CONTEXT = re.compile(r"\b(general classification|overall|\bgc\b)\b", re.IGNORECASE)
 
 
 def _riders_in(sentence_norm: str, stage: Stage) -> list[str]:
@@ -45,9 +48,14 @@ def _riders_in(sentence_norm: str, stage: Stage) -> list[str]:
 
 
 def check_winner(sentence: str, stage: Stage) -> Optional[RuleVerdict]:
-    """Fires on '<rider> won ...' or '... won by <rider>' patterns only."""
+    """Fires on '<rider> won ...' or '... won by <rider>' patterns only.
+
+    Defers on 'won the GC/overall' — that's a different fact than the stage winner.
+    """
     fact = stage.fact("stage_winner")
     if fact is None or not _WIN_WORDS.search(sentence):
+        return None
+    if _GC_WIN_CONTEXT.search(sentence):
         return None
 
     s = _norm(sentence)
@@ -80,11 +88,26 @@ def check_winner(sentence: str, stage: Stage) -> Optional[RuleVerdict]:
 
 _NUMBER = re.compile(r"(\d+(?:[.,]\d+)?)")
 
-#: (keyword that must appear, unit hint, fact key) — checked in order.
+#: A number near "km" describing a FRAGMENT ("final 3 km", "10 km remaining") or a NAMED
+#: RULE ("the 3-kilometre rule") is not a claim about the stage's total distance —
+#: defer rather than misread it as one.
+_KM_FRAGMENT = re.compile(r"\b(remaining|to go|final|last|rule)\b", re.IGNORECASE)
+
+#: Interpretive/hedging language means the sentence does MORE than restate a number —
+#: it draws a conclusion from it. A bare numeric match must not own a sentence like that;
+#: defer to the judge, which can weigh the interpretive claim on its own merits.
+_INTERPRETIVE_HEDGE = re.compile(
+    r"\b(suggests?|shows?|reveals?|signals?|points? to|means?|not yet|indicates?)\b",
+    re.IGNORECASE,
+)
+
+#: (keyword that must appear, unit hint, fact key, extra exclusion or None) — checked in order.
 _NUMERIC_RULES = [
-    (re.compile(r"\bmargin\b", re.I), re.compile(r"\bseconds?\b", re.I), "winning_margin_over_second_s"),
-    (re.compile(r"\b(overall|general classification|gc)\b", re.I), re.compile(r"\bseconds?\b", re.I), "gc_gap_leader_to_second_s"),
-    (re.compile(r"\b(km|kilomet)", re.I), None, "distance_km"),
+    (re.compile(r"\bmargin\b", re.I), re.compile(r"\bseconds?\b", re.I),
+     "winning_margin_over_second_s", None),
+    (re.compile(r"\b(overall|general classification|gc)\b", re.I), re.compile(r"\bseconds?\b", re.I),
+     "gc_gap_leader_to_second_s", None),
+    (re.compile(r"\b(km|kilomet)", re.I), None, "distance_km", _KM_FRAGMENT),
 ]
 
 
@@ -93,11 +116,15 @@ def check_numeric(sentence: str, stage: Stage) -> Optional[RuleVerdict]:
     numbers = [n.replace(",", ".") for n in _NUMBER.findall(sentence)]
     if not numbers:
         return None
+    if _INTERPRETIVE_HEDGE.search(sentence):
+        return None  # sentence draws a conclusion, not a bare restatement — defer
 
-    for keyword, unit, fact_key in _NUMERIC_RULES:
+    for keyword, unit, fact_key, exclude in _NUMERIC_RULES:
         if not keyword.search(sentence):
             continue
         if unit is not None and not unit.search(sentence):
+            continue
+        if exclude is not None and exclude.search(sentence):
             continue
         fact = stage.fact(fact_key)
         if fact is None:

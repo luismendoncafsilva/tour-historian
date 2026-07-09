@@ -70,6 +70,48 @@ def test_no_rider_no_verdict(stage):
     assert check_sentence("The crowd's favourite won everyone's hearts.", stage) is None
 
 
+# ---- regressions from the multi-stage expansion (found by the tune eval) ---- #
+def test_gc_win_defers_not_checked_against_stage_winner(stage):
+    """'won the GC' is a different fact than 'won the stage' -- must defer, not misfire."""
+    v = check_sentence("Tadej Pogačar won the overall general classification.", stage)
+    assert v is None  # stage_winner fact is Pogačar here too, but must not be how we got there
+
+
+def test_km_fragment_does_not_match_total_distance():
+    """'10 km remaining' / 'final 3 km' describe a FRAGMENT, not the stage's total length."""
+    itt = load_stage("tdf2024-s21")  # distance_km = 33.7
+    v = check_sentence("Evenepoel attacked Pogačar with 10 km remaining to seize the stage win.", itt)
+    assert v is None
+
+    mountain = load_stage("tdf2025-s12")  # distance_km = 180.6
+    v2 = check_sentence(
+        "Attacking inside the final 3 km of a summit finish let Pogačar's gap hold to the line.",
+        mountain,
+    )
+    assert v2 is None
+
+
+def test_km_named_rule_reference_is_not_a_distance_claim():
+    """'the 3-kilometre rule' is a named cycling rule, not a stage-distance claim."""
+    crash_stage = load_stage("tdf2024-s01")  # distance_km = 206.0
+    v = check_sentence(
+        "Thanks to the 3-kilometre rule, the affected riders lost no overall time.",
+        crash_stage,
+    )
+    assert v is None
+
+
+def test_interpretive_hedge_defers_even_with_matching_number(stage):
+    """A sentence that restates a number AND draws a conclusion must defer to the judge,
+    not let the bare numeric match decide the whole sentence's verdict."""
+    v = check_sentence(
+        "An 18-second gap and a 90-second overall lead suggest Pogačar's advantage is not "
+        "yet completely secure with mountains still to come.",
+        load_stage("tdf2025-s12"),
+    )
+    assert v is None
+
+
 # ------------------------------ judge glue ----------------------------- #
 def _stub_judge(label: str, fact_id: str | None, use_cache=False) -> Judge:
     payload = json.dumps({"label": label, "cited_fact_id": fact_id, "rationale": "stub"})

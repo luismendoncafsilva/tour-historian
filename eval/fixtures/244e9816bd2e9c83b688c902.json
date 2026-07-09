@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\":\"directly_supported\",\"cited_fact_id\":\"f_gc_leader\",\"rationale\":\"The fact states Bardet took the overall race lead after stage 1, directly supporting that his victory delivered the GC lead.\"}"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\": \"speculative\", \"cited_fact_id\": null, \"rationale\": \"No fact mentions a breakaway or team tactics regarding one; this asserts unstated team activity with no supporting fact.\"}"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\":\"reasonable_inference\",\"cited_fact_id\":\"f_margin\",\"rationale\":\"The 9-second margin over Poga\u010dar is directly stated in f_margin; the interpretive claim about no drafting masking speed draws on ITT characteristics (kb_itt_pacing) and is a defensible reading anchored in the stated margin, so it goes slightly beyond a pure restatement.\"}"
+}

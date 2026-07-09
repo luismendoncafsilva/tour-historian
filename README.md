@@ -44,21 +44,38 @@ pip install -r requirements.txt
 cp .env.example .env   # then fill in keys (rotate the leaked ones first)
 ```
 
-## Results (stage tdf2024-s14, measured)
+## Results (5 stages, 56-claim gold set, measured)
 
-| metric | number |
-|---|---|
-| Verifier agreement vs hand-labeled gold set (held-out, scored once) | **8/8 = 100%** (bar: 80%) |
-| Grounding pass rate, critic OFF (baseline) | 89% |
-| Grounding pass rate, critic ON | **100%** (+11%) |
-| Rewrites needed | 1 (the critic caught an unsupported causal claim and forced a fix) |
+**Verifier vs the hand-labeled gold set** (all stages pooled):
+
+| split | agreement | note |
+|---|---|---|
+| tune (32 claims) | 31/32 = **97%** | iterated freely — surfaced and fixed 4 real deterministic-rule bugs |
+| held-out (24 claims), scored once | 21/24 = **88%** (bar: 80%) | uncontaminated; all 3 misses are the judge being *stricter* than the label (inference→speculative), the safe failure direction |
+
+**Critic-off vs critic-on baseline, per stage** (same pipeline, only the critic toggled):
+
+| stage | profile | grounding off → on | rewrites |
+|---|---|---|---|
+| tdf2024-s14 | high mountain | 89% → **100%** (+11%) | 1 — caught an unsupported causal claim |
+| tdf2024-s03 | flat / sprint | 100% → 100% (+0%) | 0 |
+| tdf2024-s21 | individual TT | 100% → 100% (+0%) | 0 |
+| tdf2025-s12 | high mountain | 78% → **100%** (+22%) | 1 — caught 2 unsupported sentences |
+| tdf2024-s01 | hilly + finale crash | 100% → 100% (+0%) | 0 |
+
+What the multi-stage expansion actually found: profile diversity (sprint, ITT, crash)
+exposed 4 real false-positive bugs in the deterministic rules — "won the GC" checked
+against the *stage* winner; "final 3 km" / "10 km remaining" / "the 3-kilometre rule"
+misread as the stage's total distance; bare numeric matches owning sentences that also
+draw a conclusion. All fixed with regression tests; a second mountain stage alone would
+have hidden every one of them.
 
 Regenerate everything end-to-end:
 
 ```bash
-python eval/run_baseline.py            # both arms + reports/tdf2024-s14.md
-python eval/run_verifier_eval.py --split tune   # verifier eval (iterate freely)
-pytest tests/ -q                        # 31 tests, no API (judge stubbed + fixtures)
+python eval/run_baseline.py --stage tdf2024-s14   # both arms + reports/<stage>.md (any stage id)
+python eval/run_verifier_eval.py --split tune     # verifier eval (iterate freely)
+pytest tests/ -q                                  # 36 tests, no API (judge stubbed + fixtures)
 ```
 
 Reruns are deterministic and free: every model response is cached as a committed

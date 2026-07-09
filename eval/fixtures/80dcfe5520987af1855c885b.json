@@ -1,0 +1,4 @@
+{
+  "model": "claude-opus-4-8",
+  "response_text": "{\"label\":\"reasonable_inference\",\"cited_fact_id\":\"f_gc_gap\",\"rationale\":\"The 371-second GC gap equals over six minutes, and interpreting that as insurmountable in a single ITT combines f_gc_gap with the kb thresholds; a defensible inference anchored in the recorded gap.\"}"
+}
