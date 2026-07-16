@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\": \"speculative\", \"cited_fact_id\": null, \"rationale\": \"The facts mention a crash inside the final 3 km affecting some GC riders, but there is no mention of any riders abandoning the race. This is an unsupported assertion.\"}"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\": \"speculative\", \"cited_fact_id\": null, \"rationale\": \"The win by 9 seconds over Poga\u010dar is factual, but the claim that his form 'peaked exactly when it mattered most' is unsupported editorializing about his condition/form trajectory, which the facts do not address.\"}"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\":\"reasonable_inference\",\"cited_fact_id\":\"f_gc_gap\",\"rationale\":\"With Poga\u010dar leading by 90 seconds on GC (f_gc_gap), it follows tactically that rivals trailing must attack to erase the deficit rather than passively follow \u2014 a defensible reading anchored in the GC gap fact.\"}"
-}

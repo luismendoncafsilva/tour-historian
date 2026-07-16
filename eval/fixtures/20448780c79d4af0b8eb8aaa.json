@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\": \"speculative\", \"cited_fact_id\": null, \"rationale\": \"The facts mention the Tourmalet as a prior climb but say nothing about team tempo or baiting tactics; this is an unsupported claim about team strategy.\"}"
-}

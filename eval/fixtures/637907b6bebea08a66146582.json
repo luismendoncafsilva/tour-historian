@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\":\"directly_supported\",\"cited_fact_id\":\"f_final_climb\",\"rationale\":\"The fact explicitly states Hautacam is a Hors-cat\u00e9gorie summit finish in the Pyrenees.\"}"
-}

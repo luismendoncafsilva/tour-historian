@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\": \"reasonable_inference\", \"cited_fact_id\": \"f_attack\", \"rationale\": \"The fact establishes Poga\u010dar attacked inside the final 3 km and rode away solo. Interpreting this late timing as a short, decisive surge rather than a long-range effort is a defensible tactical reading anchored in that fact, though the specific gradient reasoning is added interpretation.\"}"
-}

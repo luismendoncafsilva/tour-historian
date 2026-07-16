@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\":\"speculative\",\"cited_fact_id\":\"f_gc_leader\",\"rationale\":\"While Bardet taking the race lead is supported by f_gc_leader, the claim that his team 'will now have to defend the jersey through the flatter stages that follow' asserts unstated future team tactics and race dynamics that no fact addresses.\"}"
-}

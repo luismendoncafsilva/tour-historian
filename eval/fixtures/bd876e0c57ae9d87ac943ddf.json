@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\":\"speculative\",\"cited_fact_id\":null,\"rationale\":\"The facts state a crash occurred inside the final 3 km but give no cause. Attributing it to a spectator stepping into the road is unsupported speculation.\"}"
-}

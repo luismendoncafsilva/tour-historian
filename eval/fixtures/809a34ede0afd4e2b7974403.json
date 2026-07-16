@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\":\"directly_supported\",\"cited_fact_id\":\"f_profile\",\"rationale\":\"Facts confirm the stage was an individual time trial, and kb_itt_pacing supports that riders race alone against the clock without responding to rivals.\"}"
-}

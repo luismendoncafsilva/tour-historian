@@ -1,0 +1,37 @@
+db_path: "data/tour.duckdb"
+chroma_path: "data/chroma"
+raw_dir: "data/raw"
+
+models:
+  embedding: "BAAI/bge-small-en-v1.5"
+  reranker: "BAAI/bge-reranker-base"
+  llm_router: "claude-haiku-4-5-20251001"
+  llm_sql: "claude-sonnet-5"
+  llm_narrate: "claude-sonnet-5"
+
+retrieval:
+  top_k: 10
+  rrf_k: 60
+  candidate_multiplier: 3
+
+entity:
+  fuzzy_threshold: 0.85
+
+sql:
+  statement_timeout_s: 5.0
+  strict_functions: false
+  allowed_tables: ["riders", "stages"]
+
+jersey_intro:
+  green: 1953
+  polka: 1975
+  white: 1975
+
+era_breaks: [1915, 1919, 1940, 1947, 2022]
+
+eval_thresholds:
+  sql_accuracy: 0.95
+  groundedness: 1.0
+  routing_accuracy: 0.90
+  recall_at_10: 0.80
+  refusal_rate: 0.95

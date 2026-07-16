@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\":\"speculative\",\"cited_fact_id\":null,\"rationale\":\"No fact mentions weather, crosswinds, or echelons; the facts describe a reduced bunch sprint and breakaway caught at 3km, but nothing supports wind-caused splits.\"}"
-}

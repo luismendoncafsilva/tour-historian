@@ -1,22 +1,12 @@
-# Claude SDK (verifier judge + writer)
-anthropic>=0.40
-
-# Agent graph (gather -> write -> critic -> finalize)
-langgraph>=0.2
-langchain-core>=0.3
-langchain-anthropic>=0.2
-
-# Hybrid retrieval: vector store for the tactics/rider KB only
-# (chromadb ships a default ONNX MiniLM embedder — no torch needed)
+duckdb>=1.5
+sqlglot>=30
+rapidfuzz>=3.9
+rank-bm25>=0.2.2
+sentence-transformers>=3.0
 chromadb>=0.5
-
-# Observability (tracing only — not evals)
-langfuse>=2.0
-
-# Data model + config + render
-pydantic>=2.6
-python-dotenv>=1.0
-jinja2>=3.1
-
-# Tests
+anthropic>=0.40
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+pyyaml>=6.0
 pytest>=8.0

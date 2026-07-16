@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\":\"speculative\",\"cited_fact_id\":\"f_crash\",\"rationale\":\"While a late crash is confirmed by f_crash, the sentence adds unsupported characterizations ('fast, congested run-in') and offers a generic philosophical reflection rather than an inference anchored in specific facts about this stage.\"}"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\":\"directly_supported\",\"cited_fact_id\":\"f_crash_rule\",\"rationale\":\"This directly restates f_crash_rule: crash inside final 3km on non-mountain stage, GC riders credited group time and lost no overall time.\"}"
-}

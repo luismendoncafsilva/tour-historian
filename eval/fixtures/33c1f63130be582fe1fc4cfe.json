@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\":\"reasonable_inference\",\"cited_fact_id\":\"f_breakaway\",\"rationale\":\"The catch at ~3 km is directly stated in f_breakaway; the added claim that this gave sprinters' teams full control of the run-in is a defensible tactical reading following from the early catch and the sprint finish.\"}"
-}

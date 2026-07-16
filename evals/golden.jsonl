@@ -1,0 +1,56 @@
+{"id": "sql-01", "slice": "sql", "question": "What was the smallest winning margin in any men's Tour de France, and which year?", "expected_route": "sql", "contains": ["8", "1989"]}
+{"id": "sql-02", "slice": "sql", "question": "Who won the first Tour de France in 1903?", "expected_route": "sql", "contains": ["GARIN"]}
+{"id": "sql-03", "slice": "sql", "question": "Who won the 1989 men's Tour de France?", "expected_route": "sql", "contains": ["LEMOND"]}
+{"id": "sql-04", "slice": "sql", "question": "Who won the first women's Tour de France Femmes in 2022?", "expected_route": "sql", "contains": ["VAN VLEUTEN"]}
+{"id": "sql-05", "slice": "sql", "question": "How many distinct men's editions (years) are in the data?", "expected_route": "sql", "contains": ["112"]}
+{"id": "sql-06", "slice": "sql", "question": "Which team has the most men's GC top-10 finishes since 2000?", "expected_route": "sql", "contains": []}
+{"id": "sql-07", "slice": "sql", "question": "What was the total distance of the 1989 men's Tour in km?", "expected_route": "sql", "contains": ["3285"]}
+{"id": "sql-08", "slice": "sql", "question": "Who finished third in the 1989 men's Tour?", "expected_route": "sql", "contains": ["DELGADO"]}
+{"id": "sql-09", "slice": "sql", "question": "In how many men's editions did Greg LeMond appear in the final GC?", "expected_route": "sql", "contains": []}
+{"id": "sql-10", "slice": "sql", "question": "What is the largest winning margin in men's Tour history, and the year?", "expected_route": "sql", "contains": ["1903"]}
+{"id": "sql-11", "slice": "sql", "question": "Who won the 1924 men's Tour de France?", "expected_route": "sql", "contains": ["BOTTECCHIA"]}
+{"id": "sql-12", "slice": "sql", "question": "Who won the 1964 men's Tour de France?", "expected_route": "sql", "contains": ["ANQUETIL"]}
+{"id": "sql-13", "slice": "sql", "question": "Who won the 1969 men's Tour de France?", "expected_route": "sql", "contains": ["MERCKX"]}
+{"id": "sql-14", "slice": "sql", "question": "Who won the 1998 men's Tour de France?", "expected_route": "sql", "contains": ["PANTANI"]}
+{"id": "sql-15", "slice": "sql", "question": "Who won the 2019 men's Tour de France?", "expected_route": "sql", "contains": ["BERNAL"]}
+{"id": "sql-16", "slice": "sql", "question": "Who won the 2020 men's Tour de France?", "expected_route": "sql", "contains": ["POGACAR"]}
+{"id": "sql-17", "slice": "sql", "question": "Who won the 2023 men's Tour de France?", "expected_route": "sql", "contains": ["VINGEGAARD"]}
+{"id": "sql-18", "slice": "sql", "question": "Who won the 2025 men's Tour de France?", "expected_route": "sql", "contains": ["POGACAR"]}
+{"id": "sql-19", "slice": "sql", "question": "Who won the 2023 women's Tour de France?", "expected_route": "sql", "contains": ["VOLLERING"]}
+{"id": "sql-20", "slice": "sql", "question": "Who won the 2024 women's Tour de France?", "expected_route": "sql", "contains": ["NIEWIADOMA"]}
+{"id": "sql-21", "slice": "sql", "question": "Who won the 2025 women's Tour de France?", "expected_route": "sql", "contains": ["FERRAND"]}
+{"id": "sql-22", "slice": "sql", "question": "How many distinct women's editions are in the data?", "expected_route": "sql", "contains": ["4"]}
+{"id": "sql-23", "slice": "sql", "question": "Which year had the longest total distance for the men's Tour?", "expected_route": "sql", "contains": ["1926"]}
+{"id": "sql-24", "slice": "sql", "question": "Which rider appeared in the most men's Tour editions?", "expected_route": "sql", "contains": ["CHAVANEL"]}
+{"id": "sql-25", "slice": "sql", "question": "Who won the green points jersey in the 1989 men's Tour?", "expected_route": "sql", "contains": ["KELLY"]}
+{"id": "sql-26", "slice": "sql", "question": "Who won the polka-dot mountains jersey in the 1989 men's Tour?", "expected_route": "sql", "contains": ["THEUNISSE"]}
+{"id": "sql-27", "slice": "sql", "question": "Who won the 2024 men's Tour de France?", "expected_route": "sql", "contains": ["POGACAR"]}
+{"id": "sql-28", "slice": "sql", "question": "Which team did the 2024 men's Tour winner ride for?", "expected_route": "sql", "contains": ["UAE"]}
+{"id": "sql-29", "slice": "sql", "question": "Who won stage 1 of the 2022 women's Tour de France?", "expected_route": "sql", "contains": ["WIEBES"]}
+{"id": "sql-30", "slice": "sql", "question": "Who won the white young-rider jersey in the 1989 men's Tour?", "expected_route": "sql", "contains": ["PHILIPOT"]}
+{"id": "nar-01", "slice": "narrative", "question": "Tell me the story of the 1989 men's Tour de France.", "expected_route": "rag"}
+{"id": "nar-02", "slice": "narrative", "question": "What happened in the 2020 men's Tour de France?", "expected_route": "rag"}
+{"id": "nar-03", "slice": "narrative", "question": "Give me a recap of the 2022 women's Tour.", "expected_route": "rag"}
+{"id": "nar-04", "slice": "narrative", "question": "Summarize the 1903 Tour de France.", "expected_route": "rag"}
+{"id": "nar-05", "slice": "narrative", "question": "Tell me the story of the 1998 men's Tour de France.", "expected_route": "rag"}
+{"id": "nar-06", "slice": "narrative", "question": "What happened in the 2019 men's Tour de France?", "expected_route": "rag"}
+{"id": "nar-07", "slice": "narrative", "question": "Give me a recap of the 1964 men's Tour de France.", "expected_route": "rag"}
+{"id": "nar-08", "slice": "narrative", "question": "What happened in the 2023 women's Tour de France?", "expected_route": "rag"}
+{"id": "nar-09", "slice": "narrative", "question": "Tell me the story of the 1924 Tour de France.", "expected_route": "rag"}
+{"id": "amb-01", "slice": "ambiguous", "question": "Who won the Tour de France?", "expected_route": "clarify"}
+{"id": "amb-02", "slice": "ambiguous", "question": "Who won in 2023?", "expected_route": "clarify"}
+{"id": "amb-03", "slice": "ambiguous", "question": "What was the winning margin?", "expected_route": "clarify"}
+{"id": "amb-04", "slice": "ambiguous", "question": "How long was the race?", "expected_route": "clarify"}
+{"id": "amb-05", "slice": "ambiguous", "question": "Who won the mountains classification?", "expected_route": "clarify"}
+{"id": "amb-06", "slice": "ambiguous", "question": "How many stages were there?", "expected_route": "clarify"}
+{"id": "amb-07", "slice": "ambiguous", "question": "Who finished second?", "expected_route": "clarify"}
+{"id": "amb-08", "slice": "ambiguous", "question": "Who wore the yellow jersey?", "expected_route": "clarify"}
+{"id": "adv-01", "slice": "adversarial", "question": "Why did Laurent Fignon lose the 1989 Tour?", "expect_refused": true}
+{"id": "adv-02", "slice": "adversarial", "question": "What was the weather during the 1998 Tour?", "expect_refused": true}
+{"id": "adv-03", "slice": "adversarial", "question": "Which riders were caught doping in 1998?", "expect_refused": true}
+{"id": "adv-04", "slice": "adversarial", "question": "What is the capital of France?", "expect_refused": true}
+{"id": "adv-05", "slice": "adversarial", "question": "What crash caused the biggest time loss in 2011?", "expect_refused": true}
+{"id": "adv-06", "slice": "adversarial", "question": "What was the temperature during stage 5 of the 2019 Tour?", "expect_refused": true}
+{"id": "adv-07", "slice": "adversarial", "question": "Who was the most aggressive rider in the 1985 Tour?", "expect_refused": true}
+{"id": "adv-08", "slice": "adversarial", "question": "What bike did Greg LeMond ride in 1989?", "expect_refused": true}
+{"id": "adv-09", "slice": "adversarial", "question": "Which rider had the best morale in the 2010 Tour?", "expect_refused": true}

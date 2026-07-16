@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\": \"reasonable_inference\", \"cited_fact_id\": \"kb_time_gaps_mountains\", \"rationale\": \"The background fact states bonus seconds (10-6-4) apply at stage finishes and add tactical value on top of raw time gaps; applying this general context to Bardet's uphill stage win is a defensible inference anchored in kb_time_gaps_mountains, though the specific bonus for this stage isn't stated in the authoritative facts.\"}"
-}

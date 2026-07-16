@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\":\"reasonable_inference\",\"cited_fact_id\":\"f_margin\",\"rationale\":\"Vingegaard finished 39s behind Poga\u010dar (f_margin) and sits second on GC 115s back (f_gc_second, f_gc_gap), so characterizing this as time conceded to his direct rival is a defensible tactical reading anchored in those facts, even though the loss framing goes beyond the raw data.\"}"
-}

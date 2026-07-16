@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\":\"reasonable_inference\",\"cited_fact_id\":\"f_gc_unchanged\",\"rationale\":\"The flat/sprint profile (f_profile) and unchanged GC (f_gc_unchanged) support the reading that the sprint finish didn't threaten the lead; 'no late climbs' is a defensible inference from the flat profile.\"}"
-}

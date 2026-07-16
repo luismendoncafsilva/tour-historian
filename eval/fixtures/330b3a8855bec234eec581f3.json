@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\":\"directly_supported\",\"cited_fact_id\":\"f_leadout\",\"rationale\":\"The sentence directly restates f_leadout: Philipsen's team leadout put him on the front wheel inside the final 200m.\"}"
-}

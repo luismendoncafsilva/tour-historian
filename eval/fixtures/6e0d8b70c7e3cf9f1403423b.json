@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\": \"reasonable_inference\", \"cited_fact_id\": \"f_profile\", \"rationale\": \"The flat/sprint profile fact supports the inference that a sprint finish was likely; predicting the probable outcome from the profile is a defensible reading anchored in f_profile.\"}"
-}

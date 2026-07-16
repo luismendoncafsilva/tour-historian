@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\":\"directly_supported\",\"cited_fact_id\":\"f_final_climb\",\"rationale\":\"The facts state the final climb was Pla d'Adet, an HC summit finish, matching the sentence.\"}"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\":\"reasonable_inference\",\"cited_fact_id\":\"f_prior_climbs\",\"rationale\":\"The prior climbs (Tourmalet, Hourquette d'Ancizan) and the HC summit finish are documented facts, and the decisive move happened on Pla d'Adet (f_attack), so concluding the final climb would decide the day is a defensible tactical reading grounded in these facts. The 'softening the legs' phrasing is mild interpretation, not unsupported assertion.\"}"
-}

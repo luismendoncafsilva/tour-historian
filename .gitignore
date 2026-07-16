@@ -1,22 +1,20 @@
-# Secrets — never commit
+# Python
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+*.egg-info/
+
+# Secrets
 .env
 .env.*
 !.env.example
 
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-*.egg-info/
-.pytest_cache/
+# Generated data artifacts (rebuilt via `make build` / `make index`)
+data/tour.duckdb
+data/tour.duckdb.wal
+data/chroma/
+data/_*.log
 
-# Vector store + caches
-.chroma/
-chroma/
-.cache/
-fixtures_cache/
-
-# OS
+# OS / editor
 .DS_Store
-Thumbs.db

@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\": \"contradicted\", \"cited_fact_id\": \"f_context\", \"rationale\": \"The facts state this stage replaced the Champs-\u00c9lys\u00e9es finish and the race concluded in Nice, not Paris. The sentence's claim that GC could change 'before Paris' contradicts the fact that Paris was not part of the route this year.\"}"
-}

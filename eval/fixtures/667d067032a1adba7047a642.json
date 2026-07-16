@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\":\"reasonable_inference\",\"cited_fact_id\":\"f_crash_rule\",\"rationale\":\"The ruling that affected GC riders lost no overall time directly supports the claim that the crash didn't reshape the GC battle; the 'dramatic' descriptor is minor embellishment but the core is entailed by the fact.\"}"
-}

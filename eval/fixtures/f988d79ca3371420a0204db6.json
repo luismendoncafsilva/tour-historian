@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\": \"reasonable_inference\", \"cited_fact_id\": \"f_gc_gap\", \"rationale\": \"The 1:55 lead is a direct restatement of f_gc_gap (115s). The added claim that the buffer exceeds a normal single mountain day's yield is a defensible interpretation anchored in kb_time_gaps_mountains, which notes gaps over a minute are decisive, so this goes slightly beyond the fact but follows from it.\"}"
-}

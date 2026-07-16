@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\":\"directly_supported\",\"cited_fact_id\":\"f_gc_unchanged\",\"rationale\":\"The fact states the bunch-sprint finish did not alter the overall race lead, which the sentence restates.\"}"
-}

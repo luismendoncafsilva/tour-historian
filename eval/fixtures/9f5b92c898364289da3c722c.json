@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\":\"speculative\",\"cited_fact_id\":null,\"rationale\":\"No fact mentions weather conditions or rain; claims about heavy rain and its effect on riders are unsupported by the provided facts.\"}"
-}

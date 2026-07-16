@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\": \"speculative\", \"cited_fact_id\": \"kb_time_gaps_mountains\", \"rationale\": \"The actual single-climb margin was only 18 seconds (f_margin), which falls below the 30-60s range the cited KB calls 'significant.' The claim that this scale of gap reflects a 'genuine edge in form rather than a fluke' is an interpretive assertion not actually supported by the facts or the KB thresholds, so it is speculative.\"}"
-}

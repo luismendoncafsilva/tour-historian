@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\":\"reasonable_inference\",\"cited_fact_id\":\"f_attack\",\"rationale\":\"The facts state Poga\u010dar attacked on the final climb and rode away solo (f_attack, f_winner), winning by 39s. Inferring that rivals couldn't respond on the climb is a defensible tactical reading anchored in the solo attack fact.\"}"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "claude-opus-4-8",
-  "response_text": "{\"label\":\"directly_supported\",\"cited_fact_id\":\"f_second\",\"rationale\":\"The fact directly states Ion Izagirre was stage_second.\"}"
-}
