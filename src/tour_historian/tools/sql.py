@@ -33,8 +33,13 @@ _BANNED_STMTS = _classes("Insert", "Update", "Delete", "Create", "Drop", "Alter"
                          "Command", "Pragma", "Set", "Copy", "Attach", "Detach",
                          "Export", "Install", "Load")
 _EXTERNAL_FUNC_CLASSES = _classes("ReadCSV", "ReadParquet", "ReadJSON", "Glob")
+# File/IO readers, extension loaders, dynamic-SQL evaluators, environment and
+# catalog introspection: none are needed to answer questions about riders/stages.
 _BANNED_FUNC_NAMES = {"read_csv", "read_csv_auto", "read_parquet", "read_json",
-                      "read_json_auto", "read_ndjson", "glob", "install", "load"}
+                      "read_json_auto", "read_ndjson", "read_text", "read_blob",
+                      "parquet_scan", "csv_scan", "sniff_csv", "glob",
+                      "install", "load", "getenv", "query", "query_table",
+                      "duckdb_settings", "duckdb_extensions", "current_setting"}
 
 
 def _unwrap(node: exp.Expression) -> exp.Expression:
@@ -75,6 +80,9 @@ def assert_safe_select(sql: str) -> None:
                 raise UnsafeSQL("qualified table names are not permitted")
             if node.name.lower() not in allowed:
                 raise UnsafeSQL(f"table not permitted: {node.name}")
+    if not tree.find(exp.Table):
+        # No allowlisted table -> nothing legitimate to read (e.g. `SELECT some_func()`).
+        raise UnsafeSQL("query must read riders/stages")
 
 
 SCHEMA = """

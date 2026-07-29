@@ -1,22 +1,25 @@
 """Build the retrieval indexes from the deterministic corpus.
 
-Dense vectors -> Chroma (persistent). Sparse -> BM25 (pickled) over the same chunks.
+Dense vectors -> Chroma (persistent). Sparse -> BM25 over the same chunks; the chunks
+are persisted as JSON (never pickle — the artifact is data, and loading it must not be
+able to execute code) and BM25 is re-fitted deterministically at load time.
 Run: python -m src.tour_historian.index
 """
 
 from __future__ import annotations
 
-import pickle
+import json
+from dataclasses import asdict
 
 from .config import load_config
 from .corpus import build_corpus
 from .db import query_conn
-from .text import tokenize
+
+SPARSE_FILE = "sparse.json"
 
 
 def build_index() -> int:
     import chromadb
-    from rank_bm25 import BM25Okapi
     from sentence_transformers import SentenceTransformer
 
     cfg = load_config()
@@ -59,9 +62,9 @@ def build_index() -> int:
                  documents=texts[i:j], metadatas=metas[i:j])
         print(f"  added {min(j, len(chunks))}/{len(chunks)}", flush=True)
 
-    bm25 = BM25Okapi([tokenize(t) for t in texts])
-    with (chroma_path / "bm25.pkl").open("wb") as f:
-        pickle.dump({"bm25": bm25, "chunks": chunks}, f)
+    (chroma_path / SPARSE_FILE).write_text(
+        json.dumps({"chunks": [asdict(c) for c in chunks]}), encoding="utf-8"
+    )
 
     print(f"indexed {len(chunks)} chunks -> {chroma_path}", flush=True)
     return len(chunks)

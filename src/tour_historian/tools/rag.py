@@ -4,12 +4,13 @@ and grounded narration. RAG is recap + discovery only, never factual authority.
 
 from __future__ import annotations
 
-import pickle
+import json
 from dataclasses import dataclass
 from functools import lru_cache
 
 from ..config import load_config
 from ..corpus import Chunk
+from ..index import SPARSE_FILE
 from ..llm import complete
 from ..text import tokenize
 
@@ -27,20 +28,23 @@ class _Index:
 @lru_cache(maxsize=1)
 def _load() -> _Index:
     import chromadb
+    from rank_bm25 import BM25Okapi
     from sentence_transformers import CrossEncoder, SentenceTransformer
 
     cfg = load_config()
     chroma_path = cfg.path("chroma_path")
     client = chromadb.PersistentClient(path=str(chroma_path))
     coll = client.get_collection("tour")
-    with (chroma_path / "bm25.pkl").open("rb") as f:
-        blob = pickle.load(f)
-    chunks: list[Chunk] = blob["chunks"]
+    sparse_path = chroma_path / SPARSE_FILE
+    if not sparse_path.exists():
+        raise FileNotFoundError(f"{sparse_path} is missing — run `make index` to build it")
+    blob = json.loads(sparse_path.read_text(encoding="utf-8"))
+    chunks: list[Chunk] = [Chunk(**c) for c in blob["chunks"]]
     return _Index(
         collection=coll,
         embedder=SentenceTransformer(cfg.models.embedding),
         reranker=CrossEncoder(cfg.models.reranker),
-        bm25=blob["bm25"],
+        bm25=BM25Okapi([tokenize(c.text) for c in chunks]),
         chunks=chunks,
         by_id={c.id: c for c in chunks},
     )
