@@ -9,16 +9,22 @@ of how sqlglot types `read_csv`.
 
 from __future__ import annotations
 
+import logging
+import threading
 from dataclasses import dataclass
 
+import duckdb
 import sqlglot
 from sqlglot import exp
 
 from ..config import load_config
 from ..db import open_query_conn
+from ..errors import LLMError, SqlGenerationError, SqlTimeoutError, TourHistorianError
+
+logger = logging.getLogger(__name__)
 
 
-class UnsafeSQL(ValueError):
+class UnsafeSQL(TourHistorianError, ValueError):
     pass
 
 
@@ -45,8 +51,8 @@ def _func_names(fn: exp.Func) -> set[str]:
     names = {type(fn).__name__.lower()}
     try:
         names.add(fn.sql_name().lower())
-    except Exception:
-        pass
+    except (AttributeError, KeyError):  # anonymous/unnamed function nodes
+        logger.debug("no sql_name for %s", type(fn).__name__)
     if fn.name:
         names.add(fn.name.lower())
     return names
@@ -55,7 +61,10 @@ def _func_names(fn: exp.Func) -> set[str]:
 def assert_safe_select(sql: str) -> None:
     cfg = load_config()
     allowed = {t.lower() for t in cfg.sql.allowed_tables}
-    parsed = sqlglot.parse(sql, read="duckdb")
+    try:
+        parsed = sqlglot.parse(sql, read="duckdb")
+    except sqlglot.errors.ParseError as e:
+        raise UnsafeSQL(f"query does not parse: {e}") from e
     if len(parsed) != 1 or parsed[0] is None:
         raise UnsafeSQL("exactly one statement is allowed")
     tree = _unwrap(parsed[0])
@@ -64,10 +73,11 @@ def assert_safe_select(sql: str) -> None:
     # CTE aliases are local names, not real tables — allow references to them.
     allowed = allowed | {c.alias_or_name.lower() for c in tree.find_all(exp.CTE)}
     for node in tree.walk():
-        if isinstance(node, _BANNED_STMTS) or isinstance(node, _EXTERNAL_FUNC_CLASSES):
+        if isinstance(node, (*_BANNED_STMTS, *_EXTERNAL_FUNC_CLASSES)):
             raise UnsafeSQL(f"not permitted: {type(node).__name__}")
-        if isinstance(node, exp.Func) and (_func_names(node) & _BANNED_FUNC_NAMES):
-            raise UnsafeSQL(f"function not permitted: {node.sql_name()}")
+        banned = _func_names(node) & _BANNED_FUNC_NAMES if isinstance(node, exp.Func) else set()
+        if banned:
+            raise UnsafeSQL(f"function not permitted: {min(banned)}")
         if isinstance(node, exp.Table):
             if node.db or node.catalog:
                 raise UnsafeSQL("qualified table names are not permitted")
@@ -122,45 +132,73 @@ def generate_sql(question: str, previous_error: str | None = None) -> str:
     import anthropic
 
     cfg = load_config()
-    client = anthropic.Anthropic(api_key=cfg.anthropic_api_key)
+    client = anthropic.Anthropic(api_key=cfg.require_anthropic_api_key())
     user = question if not previous_error else (
         f"{question}\n\nYour previous SQL failed with: {previous_error}\nFix it."
     )
-    msg = client.messages.create(
-        model=cfg.models.llm_sql, max_tokens=500,
-        system=_SYSTEM, messages=[{"role": "user", "content": user}],
-    )
+    try:
+        msg = client.messages.create(
+            model=cfg.models.llm_sql, max_tokens=500,
+            system=_SYSTEM, messages=[{"role": "user", "content": user}],
+        )
+    except anthropic.AnthropicError as e:
+        raise LLMError(f"SQL generation call failed: {type(e).__name__}: {e}") from e
+
     from ..llm import strip_fences, text_of
-    return strip_fences(text_of(msg)).rstrip(";")
+    sql = strip_fences(text_of(msg)).rstrip(";").strip()
+    if not sql:
+        raise LLMError("SQL generation returned an empty response")
+    return sql
 
 
 def _execute_with_timeout(conn, sql: str, timeout_s: float):
     """DuckDB has no statement_timeout; a watchdog thread interrupts a runaway query."""
-    import threading
+    interrupted = threading.Event()
 
-    timer = threading.Timer(timeout_s, conn.interrupt)
+    def _interrupt() -> None:
+        interrupted.set()
+        conn.interrupt()
+
+    timer = threading.Timer(timeout_s, _interrupt)
     timer.start()
     try:
         rel = conn.execute(sql)
         return [d[0] for d in rel.description], rel.fetchall()
+    except duckdb.Error as e:
+        if interrupted.is_set():
+            raise SqlTimeoutError(f"query exceeded {timeout_s}s and was interrupted") from e
+        raise
     finally:
         timer.cancel()
 
 
 def run_sql(question: str, max_retries: int = 1) -> SqlResult:
-    """Generate -> guard -> execute (with a watchdog timeout), one self-correction retry."""
+    """Generate -> guard -> execute (with a watchdog timeout), one self-correction retry.
+
+    Only errors the model can plausibly fix by rewriting its query (guard rejections
+    and DuckDB errors) are retried; anything else — a failed LLM call, a missing
+    database, a timeout — propagates so the caller sees the real cause instead of a
+    generic "no safe query" message.
+    """
     cfg = load_config()
     conn = open_query_conn()
     error: str | None = None
+    last_exc: Exception | None = None
     try:
-        for _ in range(max_retries + 1):
+        for attempt in range(max_retries + 1):
             sql = generate_sql(question, error)
             try:
                 assert_safe_select(sql)
                 cols, rows = _execute_with_timeout(conn, sql, cfg.sql.statement_timeout_s)
                 return SqlResult(sql, cols, rows, _numbers_from_rows(rows))
-            except Exception as e:  # noqa: BLE001 - feed the error back for one retry
+            except (UnsafeSQL, duckdb.Error) as e:
+                last_exc = e
                 error = f"{type(e).__name__}: {e}"
-        raise UnsafeSQL(f"could not produce a safe, valid query: {error}")
+                logger.warning("generated SQL rejected (attempt %d/%d): %s | sql=%s",
+                               attempt + 1, max_retries + 1, error, sql)
+        raise SqlGenerationError(
+            f"could not produce a safe, valid query after {max_retries + 1} "
+            f"attempt(s); last error: {error}"
+        ) from last_exc
     finally:
         conn.close()

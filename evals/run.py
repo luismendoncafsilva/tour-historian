@@ -1,5 +1,8 @@
 """Golden-set scorer. Reports per-slice accuracy vs the strict thresholds.
 
+Exits non-zero when a threshold is missed or an item errored, so a regression fails
+the run instead of only being printed.
+
 Run: python -m evals.run [--limit N] [--slice sql]
 """
 
@@ -16,6 +19,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from tour_historian.answer import answer  # noqa: E402
 from tour_historian.config import load_config  # noqa: E402
+from tour_historian.errors import MissingApiKeyError  # noqa: E402
 
 GOLDEN = ROOT / "evals" / "golden.jsonl"
 
@@ -49,12 +53,28 @@ def main() -> int:
     args = ap.parse_args()
 
     items = _load(args.slice, args.limit)
+    if not items:
+        print("no golden items selected", file=sys.stderr)
+        return 2
+
     correct: dict[str, list[bool]] = defaultdict(list)
     routed: list[bool] = []
     refusals: list[bool] = []
+    errors: list[tuple[str, str]] = []
 
     for it in items:
-        a = answer(it["question"])
+        # One broken item must not abort the whole run, but it counts as a failure
+        # and is reported at the end — never silently dropped.
+        try:
+            a = answer(it["question"])
+        except MissingApiKeyError:
+            raise
+        except Exception as e:  # noqa: BLE001 - recorded and reported per item
+            errors.append((it["id"], f"{type(e).__name__}: {e}"))
+            correct[it["slice"]].append(False)
+            routed.append(False)
+            print(f"[ERROR] {it['id']:8} {type(e).__name__}: {e}", file=sys.stderr)
+            continue
         ok, r = _score(it, a)
         correct[it["slice"]].append(ok)
         routed.append(r)
@@ -70,12 +90,34 @@ def main() -> int:
         print(f"  {sl:12} {acc:5.0%}  ({sum(results)}/{len(results)})")
 
     overall = [r for rs in correct.values() for r in rs]
+    routing_acc = sum(routed) / len(routed)
     print(f"\noverall answer accuracy: {sum(overall)/len(overall):.0%}")
-    print(f"routing accuracy:        {sum(routed)/len(routed):.0%}  "
+    print(f"routing accuracy:        {routing_acc:.0%}  "
           f"(threshold {thresh.routing_accuracy:.0%})")
+
+    failures: list[str] = []
+    if routing_acc < thresh.routing_accuracy:
+        failures.append(f"routing accuracy {routing_acc:.0%} < {thresh.routing_accuracy:.0%}")
+    sql_results = correct.get("sql")
+    if sql_results:
+        sql_acc = sum(sql_results) / len(sql_results)
+        if sql_acc < thresh.sql_accuracy:
+            failures.append(f"sql accuracy {sql_acc:.0%} < {thresh.sql_accuracy:.0%}")
     if refusals:
-        print(f"adversarial refusal:     {sum(refusals)/len(refusals):.0%}  "
+        refusal_rate = sum(refusals) / len(refusals)
+        print(f"adversarial refusal:     {refusal_rate:.0%}  "
               f"(threshold {thresh.refusal_rate:.0%})")
+        if refusal_rate < thresh.refusal_rate:
+            failures.append(f"refusal rate {refusal_rate:.0%} < {thresh.refusal_rate:.0%}")
+    if errors:
+        failures.append(f"{len(errors)} item(s) raised: "
+                        + "; ".join(f"{i}: {m}" for i, m in errors))
+
+    if failures:
+        print("\nFAILED:", file=sys.stderr)
+        for f in failures:
+            print(f"  - {f}", file=sys.stderr)
+        return 1
     return 0
 
 

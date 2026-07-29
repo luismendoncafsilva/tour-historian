@@ -9,7 +9,9 @@ from typing import Any
 
 import yaml
 from dotenv import find_dotenv, load_dotenv
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
+
+from .errors import ConfigError, MissingApiKeyError
 
 load_dotenv(find_dotenv(usecwd=True))
 
@@ -68,9 +70,31 @@ class Config(BaseModel):
     def anthropic_api_key(self) -> str | None:
         return os.environ.get("ANTHROPIC_API_KEY")
 
+    def require_anthropic_api_key(self) -> str:
+        """A missing key must fail here, not as an opaque SDK error mid-request."""
+        key = self.anthropic_api_key
+        if not key:
+            raise MissingApiKeyError(
+                "ANTHROPIC_API_KEY is not set — put it in .env at the repo root "
+                "or export it before starting the service."
+            )
+        return key
+
 
 @lru_cache(maxsize=1)
 def load_config(path: str | None = None) -> Config:
     cfg_path = Path(path) if path else _ROOT / "config.yaml"
-    data: dict[str, Any] = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
-    return Config(**data)
+    try:
+        raw = cfg_path.read_text(encoding="utf-8")
+    except OSError as e:
+        raise ConfigError(f"cannot read config file {cfg_path}: {e}") from e
+    try:
+        data: Any = yaml.safe_load(raw)
+    except yaml.YAMLError as e:
+        raise ConfigError(f"{cfg_path} is not valid YAML: {e}") from e
+    if not isinstance(data, dict):
+        raise ConfigError(f"{cfg_path} must contain a YAML mapping, got {type(data).__name__}")
+    try:
+        return Config(**data)
+    except ValidationError as e:
+        raise ConfigError(f"{cfg_path} is missing or has invalid keys: {e}") from e

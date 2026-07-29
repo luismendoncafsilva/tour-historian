@@ -9,6 +9,7 @@ Run: python -m data.build_db
 
 from __future__ import annotations
 
+import logging
 import sys
 from pathlib import Path
 
@@ -24,6 +25,10 @@ from tour_historian.cleaning import (  # noqa: E402
     stable_row_id,
 )
 from tour_historian.config import load_config  # noqa: E402
+
+logger = logging.getLogger(__name__)
+
+CSV_FILES = ("men_riders.csv", "women_riders.csv", "men_stages.csv", "women_stages.csv")
 
 
 def _register(con: duckdb.DuckDBPyConnection) -> None:
@@ -93,31 +98,49 @@ def build(config_path: str | None = None) -> None:
     cfg = load_config(config_path)
     db_path = cfg.path("db_path")
     raw = cfg.path("raw_dir")
+    missing = [name for name in CSV_FILES if not (raw / name).exists()]
+    if missing:
+        raise FileNotFoundError(
+            f"missing source CSV(s) in {raw}: {', '.join(missing)} — "
+            "run `python data/fetch_data.py` first."
+        )
     db_path.parent.mkdir(parents=True, exist_ok=True)
     for p in (db_path, db_path.with_suffix(db_path.suffix + ".wal")):
         p.unlink(missing_ok=True)
 
     con = duckdb.connect(str(db_path))
-    _register(con)
+    try:
+        _register(con)
 
-    con.execute(f"CREATE TABLE riders AS {_riders_select('M')}",
-                [str(raw / "men_riders.csv")])
-    con.execute(f"INSERT INTO riders {_riders_select('W')}",
-                [str(raw / "women_riders.csv")])
-    con.execute(f"CREATE TABLE stages AS {_stages_select('M', 'clean_jersey(\"Leader\")')}",
-                [str(raw / "men_stages.csv")])
-    con.execute(f"INSERT INTO stages {_stages_select('W', 'CAST(NULL AS VARCHAR)')}",
-                [str(raw / "women_stages.csv")])
+        con.execute(f"CREATE TABLE riders AS {_riders_select('M')}",
+                    [str(raw / "men_riders.csv")])
+        con.execute(f"INSERT INTO riders {_riders_select('W')}",
+                    [str(raw / "women_riders.csv")])
+        con.execute(f"CREATE TABLE stages AS {_stages_select('M', 'clean_jersey(\"Leader\")')}",
+                    [str(raw / "men_stages.csv")])
+        con.execute(f"INSERT INTO stages {_stages_select('W', 'CAST(NULL AS VARCHAR)')}",
+                    [str(raw / "women_stages.csv")])
 
-    nr = con.execute("SELECT count(*) FROM riders").fetchone()[0]
-    ns = con.execute("SELECT count(*) FROM stages").fetchone()[0]
-    dupes = con.execute(
-        "SELECT count(*) - count(DISTINCT row_id) FROM riders"
-    ).fetchone()[0]
-    con.close()
-    print(f"riders={nr} stages={ns} riders_row_id_collisions={dupes}", flush=True)
-    print(f"db -> {db_path}", flush=True)
+        nr = con.execute("SELECT count(*) FROM riders").fetchone()[0]
+        ns = con.execute("SELECT count(*) FROM stages").fetchone()[0]
+        dupes = con.execute(
+            "SELECT count(*) - count(DISTINCT row_id) FROM riders"
+        ).fetchone()[0]
+    finally:
+        con.close()
+    logger.info("riders=%s stages=%s riders_row_id_collisions=%s", nr, ns, dupes)
+    logger.info("db -> %s", db_path)
+    # Colliding row_ids would silently break citations (two rows sharing an id), so
+    # the build fails instead of reporting the collision count and moving on.
+    if dupes:
+        raise ValueError(
+            f"{dupes} colliding riders.row_id value(s) — citations would be ambiguous; "
+            "the natural key in cleaning.stable_row_id needs another component."
+        )
+    if not nr or not ns:
+        raise ValueError(f"build produced empty tables (riders={nr}, stages={ns})")
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     build()
