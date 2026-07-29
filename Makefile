@@ -13,7 +13,7 @@ eval:
 	python -m evals.run
 
 serve:
-	python -m uvicorn src.tour_historian.app:app --reload --port 8000
+	python -m uvicorn src.tour_historian.app:app --reload --host 127.0.0.1 --port 8000
 
 test:
 	python -m pytest -q

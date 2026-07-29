@@ -19,6 +19,16 @@ REJECTED = [
     "WITH e AS (SELECT * FROM read_csv('/etc/passwd')) SELECT * FROM e",  # CTE-hidden read
     "SELECT * FROM main.riders",                      # qualified name
     "SELECT * FROM secrets",                          # non-allowlisted table
+    "SELECT * FROM read_text('/etc/passwd')",         # table function, not in the allowlist
+    "SELECT * FROM read_blob('/etc/passwd')",
+    "SELECT * FROM sniff_csv('/etc/passwd')",
+    "SELECT * FROM 'data/raw/men_riders.csv'",        # DuckDB replacement scan
+    "SELECT * FROM duckdb_settings()",                # engine/config introspection
+    "SELECT getenv('ANTHROPIC_API_KEY')",             # no table -> nothing to answer from
+    "SELECT current_setting('memory_limit')",
+    "SELECT 1",                                       # tableless: must read riders/stages
+    "SELECT * FROM query_table('riders')",            # dynamic SQL indirection
+    "SELECT rider FROM riders UNION SELECT * FROM duckdb_settings()",
     "PRAGMA database_list",
     "SET memory_limit = '1GB'",
     "ATTACH 'x.db' AS y",

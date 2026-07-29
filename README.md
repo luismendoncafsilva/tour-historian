@@ -75,7 +75,7 @@ pip install -r requirements.txt
 python data/fetch_data.py
 
 # 3. Set your key
-echo "ANTHROPIC_API_KEY=sk-ant-..." > .env
+cp .env.example .env && $EDITOR .env   # ANTHROPIC_API_KEY=sk-ant-...
 
 # 4. Build the DuckDB, build the retrieval index, run the evals
 make build      # CSVs -> DuckDB (stable row IDs, cleaning rules)
@@ -112,6 +112,25 @@ run-to-run on hard lookups; the golden set is the regression guard.)
 | LLM | Anthropic (fast model for routing, capable model for SQL-gen + narration) |
 | Serving | **FastAPI** + a minimal chat UI that surfaces the route, citations, and refusal reason |
 
+## Security posture
+
+The service is **local-only and unauthenticated by design** — bind it to `127.0.0.1` (what
+`make serve` does) and put auth in front of it before exposing it anywhere.
+
+| Control | Where |
+|---|---|
+| SQL guard | `tools/sql.py` — allowlisted roots + `riders`/`stages` only, banned file/env/dynamic-SQL functions, one statement, no qualified names; query must read an allowlisted table |
+| Engine hardening | `db.py` — read-only connection, `enable_external_access=false`, no extension autoload/install; 5s watchdog interrupt |
+| Input bounds | `app.py` — `/ask` questions are non-blank and ≤500 chars (LLM-cost and prompt-injection surface), 20 requests/minute per client |
+| Error surfacing | `app.py` — pipeline failures come back as an `error` route with the exception text, deliberately: on a local single-user service debuggability beats hiding detail. Put a sanitizing layer in front before exposing the service |
+| Index artifacts | `index.py` / `tools/rag.py` — chunks persist as JSON and BM25 is re-fitted at load, so a tampered index file cannot execute code (no `pickle`) |
+| Secrets | `ANTHROPIC_API_KEY` from `.env`/env only, never committed or logged; `.env*` is git-ignored |
+
+Known advisory: `chromadb` ≥1.0.0 has a pre-auth code-injection issue in its **server**
+(`/api/v2/…/collections` with `trust_remote_code`), with no fixed release yet. This project uses
+the embedded `PersistentClient` and never runs the Chroma server, so the vulnerable endpoint is
+not exposed.
+
 ## Layout
 
 ```
@@ -125,7 +144,7 @@ src/tour_historian/
   guardrails.py  field-bound groundedness + answerability + cross-era policy
   app.py         FastAPI service
 evals/           golden.jsonl (hand-verified) + run.py (per-slice scorer)
-tests/           44 pytest tests (cleaning, facts, SQL guard, guardrails, entity, router)
+tests/           pytest suite (cleaning, facts, SQL guard, guardrails, entity, router, API)
 ui/              minimal chat frontend
 ```
 
