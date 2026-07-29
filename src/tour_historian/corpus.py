@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 import duckdb
 
 from . import facts
+from .text import gender_label
 
 
 @dataclass
@@ -30,7 +31,7 @@ def _edition_chunk(conn, year: int, gender: str) -> Chunk | None:
         return None
     p = f"e{year}{gender}"
     w = s["winner"]
-    parts = [f"{year} Tour de France ({'women' if gender=='W' else 'men'}):",
+    parts = [f"{year} Tour de France ({gender_label(gender)}):",
              f"won by {w.rider}" + (f" ({w.team})" if w.team else "") + "."]
     if s["margin_seconds"] is not None:
         parts.append(f"Winning margin {s['margin_seconds']} seconds [{p}.margin_seconds].")
@@ -48,19 +49,12 @@ def _edition_chunk(conn, year: int, gender: str) -> Chunk | None:
 
 
 def _career_chunks(conn) -> list[Chunk]:
-    rows = conn.execute(
-        """SELECT rider, gender, count(*) editions,
-                  min(rank) FILTER (WHERE is_finisher) best,
-                  count(*) FILTER (WHERE rank=1 AND is_finisher) wins,
-                  min(year), max(year)
-           FROM riders WHERE rider IS NOT NULL GROUP BY rider, gender
-           HAVING count(*) >= 1""",
-    ).fetchall()
     out = []
-    for rider, gender, editions, best, wins, y0, y1 in rows:
-        text = (f"{rider} ({'women' if gender=='W' else 'men'}): rode {editions} "
-                f"editions {y0}-{y1}, best GC finish {best}, {wins} overall win(s).")
-        out.append(Chunk(f"c:{gender}:{rider}", text, "career", [], None, gender))
+    for c in facts.career_rows(conn):
+        text = (f"{c.rider} ({gender_label(c.gender)}): rode {c.editions} "
+                f"editions {c.first_year}-{c.last_year}, best GC finish {c.best_rank}, "
+                f"{c.wins} overall win(s).")
+        out.append(Chunk(f"c:{c.gender}:{c.rider}", text, "career", [], None, c.gender))
     return out
 
 

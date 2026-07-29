@@ -7,17 +7,11 @@ Run: python -m src.tour_historian.index
 from __future__ import annotations
 
 import pickle
-import re
 
 from .config import load_config
 from .corpus import build_corpus
-from .db import open_query_conn
-
-_TOKEN = re.compile(r"[a-z0-9]+")
-
-
-def _tokenize(text: str) -> list[str]:
-    return _TOKEN.findall(text.lower())
+from .db import query_conn
+from .text import tokenize
 
 
 def build_index() -> int:
@@ -29,9 +23,8 @@ def build_index() -> int:
     chroma_path = cfg.path("chroma_path")
     chroma_path.mkdir(parents=True, exist_ok=True)
 
-    conn = open_query_conn()
-    chunks = build_corpus(conn)
-    conn.close()
+    with query_conn() as conn:
+        chunks = build_corpus(conn)
 
     # Defensive: Chroma's native writer hard-crashes on a duplicate id in a batch.
     # Row_ids are unique after the build fix, but never let a stray dup take down
@@ -66,7 +59,7 @@ def build_index() -> int:
                  documents=texts[i:j], metadatas=metas[i:j])
         print(f"  added {min(j, len(chunks))}/{len(chunks)}", flush=True)
 
-    bm25 = BM25Okapi([_tokenize(t) for t in texts])
+    bm25 = BM25Okapi([tokenize(t) for t in texts])
     with (chroma_path / "bm25.pkl").open("wb") as f:
         pickle.dump({"bm25": bm25, "chunks": chunks}, f)
 

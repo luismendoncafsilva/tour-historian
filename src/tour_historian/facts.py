@@ -43,6 +43,7 @@ class GCRow:
 @dataclass(frozen=True)
 class CareerRow:
     rider: str
+    gender: str
     editions: int
     best_rank: int | None
     wins: int
@@ -97,17 +98,28 @@ def jersey_holder(conn: duckdb.DuckDBPyConnection, year: int, jersey: str,
     return row[0] if row else None
 
 
+_CAREER_SELECT = """
+    SELECT rider, gender,
+           count(*) AS editions,
+           min(rank) FILTER (WHERE is_finisher) AS best_rank,
+           count(*) FILTER (WHERE rank = 1 AND is_finisher) AS wins,
+           min(year) AS first_year, max(year) AS last_year
+    FROM riders WHERE {where} GROUP BY rider, gender
+"""
+
+
+def career_rows(conn: duckdb.DuckDBPyConnection,
+                rider: str | None = None) -> list[CareerRow]:
+    """Career aggregates, for one rider or for every rider in the data."""
+    where = "upper(rider) = upper(?)" if rider is not None else "rider IS NOT NULL"
+    rows = conn.execute(_CAREER_SELECT.format(where=where),
+                        [rider] if rider is not None else []).fetchall()
+    return [CareerRow(*r) for r in rows]
+
+
 def rider_career(conn: duckdb.DuckDBPyConnection, rider: str) -> CareerRow | None:
-    row = conn.execute(
-        """SELECT rider,
-                  count(*) AS editions,
-                  min(rank) FILTER (WHERE is_finisher) AS best_rank,
-                  count(*) FILTER (WHERE rank = 1 AND is_finisher) AS wins,
-                  min(year) AS first_year, max(year) AS last_year
-           FROM riders WHERE upper(rider) = upper(?) GROUP BY rider""",
-        [rider],
-    ).fetchone()
-    return CareerRow(*row) if row else None
+    rows = career_rows(conn, rider)
+    return rows[0] if rows else None
 
 
 def edition_summary(conn: duckdb.DuckDBPyConnection, year: int,

@@ -10,7 +10,8 @@ from functools import lru_cache
 
 from ..config import load_config
 from ..corpus import Chunk
-from ..index import _tokenize
+from ..llm import complete
+from ..text import tokenize
 
 
 @dataclass
@@ -63,7 +64,7 @@ def retrieve(query: str, k: int | None = None) -> list[Chunk]:
     q_emb = idx.embedder.encode([query])[0].tolist()
     dense = idx.collection.query(query_embeddings=[q_emb], n_results=pool)["ids"][0]
 
-    scored = idx.bm25.get_scores(_tokenize(query))
+    scored = idx.bm25.get_scores(tokenize(query))
     ranked = sorted(range(len(scored)), key=lambda i: scored[i], reverse=True)[:pool]
     sparse = [idx.chunks[i].id for i in ranked]
 
@@ -87,15 +88,9 @@ _SYSTEM = (
 
 
 def narrate(question: str, chunks: list[Chunk]) -> str:
-    import anthropic
-
-    cfg = load_config()
-    client = anthropic.Anthropic(api_key=cfg.anthropic_api_key)
     context = "\n".join(f"- {c.text}" for c in chunks)
-    msg = client.messages.create(
-        model=cfg.models.llm_narrate, max_tokens=400, system=_SYSTEM,
-        messages=[{"role": "user",
-                   "content": f"Question: {question}\n\nChunks:\n{context}"}],
+    return complete(
+        load_config().models.llm_narrate, _SYSTEM,
+        f"Question: {question}\n\nChunks:\n{context}",
+        max_tokens=400, strip_code_fences=False,
     )
-    from ..llm import text_of
-    return text_of(msg)

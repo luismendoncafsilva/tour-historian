@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from . import facts, guardrails, router
-from .db import open_query_conn
+from .db import query_conn
 from .tools import sql as sqltool
 
 
@@ -48,9 +48,8 @@ def _rag_fields(chunks) -> tuple[dict, set[str]]:
     fields: dict = {}
     free: set[str] = {str(i) for i in range(1, 11)}
     for c in chunks:
-        free.update(guardrails._NUM.findall(guardrails._strip_citations(c.text)))
-    conn = open_query_conn()
-    try:
+        free.update(guardrails.uncited_numbers(c.text))
+    with query_conn() as conn:
         seen = set()
         for c in chunks:
             if c.year is None or (c.year, c.gender) in seen:
@@ -58,8 +57,6 @@ def _rag_fields(chunks) -> tuple[dict, set[str]]:
             seen.add((c.year, c.gender))
             free.add(str(c.year))
             fields.update(facts.edition_fields(facts.edition_summary(conn, c.year, c.gender)))
-    finally:
-        conn.close()
     return fields, free
 
 
