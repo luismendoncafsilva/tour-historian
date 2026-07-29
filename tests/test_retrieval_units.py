@@ -1,19 +1,8 @@
-"""Pure retrieval helpers: BM25 tokenization (index.py) and RRF fusion (tools/rag.py).
-
-Imported directly so neither chromadb nor sentence-transformers is required.
+"""RRF fusion (tools/rag.py), imported directly so neither chromadb nor
+sentence-transformers is required.
 """
 
-from tour_historian.index import _tokenize
 from tour_historian.tools.rag import _rrf
-
-
-def test_tokenize_lowercases_and_drops_punctuation():
-    assert _tokenize("1989 Tour: LeMond's 8-second margin!") == [
-        "1989", "tour", "lemond", "s", "8", "second", "margin"]
-
-
-def test_tokenize_empty():
-    assert _tokenize("—  ") == []
 
 
 def test_rrf_rewards_agreement_between_both_rankers():

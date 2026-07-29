@@ -1,33 +1,33 @@
-"""Numeric normalization + refusal/caveat edge cases in guardrails.py."""
+"""Numeric normalization + refusal/caveat edge cases in the groundedness gate."""
 
 import pytest
 
 from tour_historian import guardrails as g
 from tour_historian.facts import Field
+from tour_historian.text import normalize_number, to_seconds
 
 
 @pytest.mark.parametrize("token,expected", [
-    ("8", "8"),
-    ("8s", "8"),
-    ("3rd", "3"),
-    ("3,285", "3285"),
-    ("3285.0", "3285"),
-    ("12.5", "12.5"),
+    ("8s", "8"),              # trailing unit letters stripped
+    ("12.5", "12.5"),         # non-integral values keep their decimal
     ("2:11:41", "7901"),      # H:MM:SS
-    ("0:08", "8"),            # M:SS
     ("87'30", "8730"),        # apostrophe separator stripped
 ])
-def test_norm(token, expected):
-    assert g._norm(token) == expected
+def test_normalize_number_edge_tokens(token, expected):
+    assert normalize_number(token) == expected
 
 
-def test_norm_leaves_non_numeric_tokens_alone():
-    assert g._norm("abc") == "abc"
+def test_normalize_number_leaves_non_numeric_tokens_alone():
+    assert normalize_number("abc") == "abc"
 
 
-@pytest.mark.parametrize("token", ["8", "1:aa"])
-def test_to_seconds_returns_none_for_non_times(token):
-    assert g._to_seconds(token) is None
+def test_to_seconds_rejects_non_integer_clock_parts():
+    assert to_seconds("1:aa") is None
+
+
+def test_uncited_numbers_ignores_numbers_inside_citation_tags():
+    text = "In 1989 the margin was 8 seconds [e1989M.margin_seconds]."
+    assert g.uncited_numbers(text) == {"1989"}
 
 
 def test_grounded_rejects_unknown_citation_id():

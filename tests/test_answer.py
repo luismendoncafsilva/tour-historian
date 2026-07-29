@@ -3,6 +3,8 @@
 The router / SQL / RAG tools are stubbed, so every branch is exercised offline.
 """
 
+import contextlib
+
 import duckdb
 import pytest
 
@@ -106,7 +108,7 @@ def edition_conn(monkeypatch):
                  "('r1','M',1989,1,'Greg LeMond','ADR',100,0,3285,21,'time',true)")
     conn.execute("INSERT INTO riders VALUES "
                  "('r2','M',1989,2,'Laurent Fignon','Super U',108,8,3285,21,'time',true)")
-    monkeypatch.setattr(ans, "open_query_conn", lambda: conn)
+    monkeypatch.setattr(ans, "query_conn", lambda: contextlib.nullcontext(conn))
     yield conn
     conn.close()
 

@@ -2,6 +2,7 @@
 batching and BM25 pickling logic is covered without models or network.
 """
 
+import contextlib
 import pickle
 import sys
 from types import ModuleType
@@ -70,7 +71,16 @@ def fake_stack(monkeypatch, tmp_path):
 
     cfg = load_config().model_copy(update={"chroma_path": str(tmp_path / "chroma")})
     monkeypatch.setattr(index, "load_config", lambda: cfg)
-    monkeypatch.setattr(index, "open_query_conn", lambda: duckdb.connect(":memory:"))
+
+    @contextlib.contextmanager
+    def _conn():
+        conn = duckdb.connect(":memory:")
+        try:
+            yield conn
+        finally:
+            conn.close()
+
+    monkeypatch.setattr(index, "query_conn", _conn)
     monkeypatch.setattr(index, "build_corpus", lambda conn: list(CHUNKS))
     return tmp_path / "chroma"
 
@@ -92,7 +102,7 @@ def test_build_index_dedupes_ids_and_persists_bm25(fake_stack, capsys):
     with (fake_stack / "bm25.pkl").open("rb") as f:
         blob = pickle.load(f)
     assert [c.id for c in blob["chunks"]] == ["e1989M", "c:M:LEMOND"]
-    assert blob["bm25"].get_scores(index._tokenize("LeMond")).size == 2
+    assert blob["bm25"].get_scores(index.tokenize("LeMond")).size == 2
 
 
 def test_build_index_batches_large_corpora(monkeypatch, fake_stack):

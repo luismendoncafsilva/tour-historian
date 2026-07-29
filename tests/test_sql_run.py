@@ -4,6 +4,8 @@ The Anthropic client is faked, so generate_sql + run_sql (including the
 self-correction retry) are exercised offline.
 """
 
+import contextlib
+
 import duckdb
 import pytest
 from fakes import install_fake_anthropic
@@ -38,7 +40,8 @@ def fake_conn(monkeypatch):
     conn = duckdb.connect(":memory:")
     conn.execute("CREATE TABLE riders(row_id VARCHAR, rider VARCHAR, gap_seconds INTEGER)")
     conn.execute("INSERT INTO riders VALUES ('r2', 'Laurent Fignon', 8)")
-    monkeypatch.setattr(sqltool, "open_query_conn", lambda: conn)
+    monkeypatch.setattr(sqltool, "query_conn",
+                        lambda: contextlib.nullcontext(conn))
     return conn
 
 
