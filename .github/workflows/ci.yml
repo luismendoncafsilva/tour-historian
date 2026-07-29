@@ -32,4 +32,4 @@ jobs:
       - name: Tests + coverage gate
         run: |
           python -m pytest -q --cov=src/tour_historian --cov-report=term-missing \
-            --cov-fail-under=50
+            --cov-fail-under=95
