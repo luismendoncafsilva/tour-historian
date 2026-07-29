@@ -43,7 +43,13 @@ f.addEventListener('submit', async (e) => {
   try {
     const r = await fetch('/ask', { method:'POST', headers:{'Content-Type':'application/json'},
                                     body: JSON.stringify({ question }) });
-    const a = await r.json();
+    const a = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const detail = a.detail || a.error || (r.status + ' ' + r.statusText);
+      card.innerHTML = '<b>' + escapeHtml(question) + '</b>'
+        + '<p class="meta">error: ' + escapeHtml(String(detail)) + '</p>';
+      q.value = ''; return;
+    }
     card.innerHTML = '<b>' + escapeHtml(question) + '</b>'
       + ' <span class="badge ' + a.route + '">' + a.route + (a.refused ? ' · refused' : '') + '</span>'
       + '<pre>' + escapeHtml(a.text) + '</pre>'
@@ -52,7 +58,8 @@ f.addEventListener('submit', async (e) => {
       + (a.citations && a.citations.length ? ' · cites rows: ' + a.citations.slice(0,5).join(', ') : '')
       + (a.sql ? '<br>sql: <code>' + escapeHtml(a.sql) + '</code>' : '') + '</p>';
   } catch (err) {
-    card.innerHTML += '<p class="meta">error: ' + escapeHtml(String(err)) + '</p>';
+    card.innerHTML = '<b>' + escapeHtml(question) + '</b>'
+      + '<p class="meta">error: ' + escapeHtml(String(err)) + '</p>';
   }
   q.value = '';
 });

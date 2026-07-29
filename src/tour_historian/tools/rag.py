@@ -10,6 +10,7 @@ from functools import lru_cache
 
 from ..config import load_config
 from ..corpus import Chunk
+from ..errors import IndexNotBuiltError, LLMError
 from ..index import _tokenize
 
 
@@ -30,16 +31,30 @@ def _load() -> _Index:
 
     cfg = load_config()
     chroma_path = cfg.path("chroma_path")
+    bm25_path = chroma_path / "bm25.pkl"
     client = chromadb.PersistentClient(path=str(chroma_path))
-    coll = client.get_collection("tour")
-    with (chroma_path / "bm25.pkl").open("rb") as f:
-        blob = pickle.load(f)
-    chunks: list[Chunk] = blob["chunks"]
+    try:
+        coll = client.get_collection("tour")
+    except Exception as e:  # noqa: BLE001 - chroma's not-found type varies by version
+        raise IndexNotBuiltError(
+            f"Chroma collection 'tour' not available at {chroma_path} "
+            f"({type(e).__name__}: {e}) — run `make index`."
+        ) from e
+    try:
+        with bm25_path.open("rb") as f:
+            blob = pickle.load(f)
+        chunks: list[Chunk] = blob["chunks"]
+        bm25 = blob["bm25"]
+    except (OSError, pickle.UnpicklingError, EOFError, KeyError) as e:
+        raise IndexNotBuiltError(
+            f"BM25 index at {bm25_path} is missing or unreadable "
+            f"({type(e).__name__}: {e}) — run `make index`."
+        ) from e
     return _Index(
         collection=coll,
         embedder=SentenceTransformer(cfg.models.embedding),
         reranker=CrossEncoder(cfg.models.reranker),
-        bm25=blob["bm25"],
+        bm25=bm25,
         chunks=chunks,
         by_id={c.id: c for c in chunks},
     )
@@ -67,7 +82,11 @@ def retrieve(query: str, k: int | None = None) -> list[Chunk]:
     ranked = sorted(range(len(scored)), key=lambda i: scored[i], reverse=True)[:pool]
     sparse = [idx.chunks[i].id for i in ranked]
 
-    fused = _rrf(dense, sparse, cfg.retrieval.rrf_k)[: pool]
+    # A Chroma id with no chunk means the two indexes were built from different
+    # corpora; skip it rather than raising a bare KeyError mid-request.
+    fused = [cid for cid in _rrf(dense, sparse, cfg.retrieval.rrf_k)[:pool] if cid in idx.by_id]
+    if not fused:
+        return []
     pairs = [(query, idx.by_id[cid].text) for cid in fused]
     rerank_scores = idx.reranker.predict(pairs)
     reranked = sorted(zip(fused, rerank_scores), key=lambda x: x[1], reverse=True)
@@ -90,12 +109,16 @@ def narrate(question: str, chunks: list[Chunk]) -> str:
     import anthropic
 
     cfg = load_config()
-    client = anthropic.Anthropic(api_key=cfg.anthropic_api_key)
+    client = anthropic.Anthropic(api_key=cfg.require_anthropic_api_key())
     context = "\n".join(f"- {c.text}" for c in chunks)
-    msg = client.messages.create(
-        model=cfg.models.llm_narrate, max_tokens=400, system=_SYSTEM,
-        messages=[{"role": "user",
-                   "content": f"Question: {question}\n\nChunks:\n{context}"}],
-    )
+    try:
+        msg = client.messages.create(
+            model=cfg.models.llm_narrate, max_tokens=400, system=_SYSTEM,
+            messages=[{"role": "user",
+                       "content": f"Question: {question}\n\nChunks:\n{context}"}],
+        )
+    except anthropic.AnthropicError as e:
+        raise LLMError(f"narration call failed: {type(e).__name__}: {e}") from e
+
     from ..llm import text_of
     return text_of(msg)
