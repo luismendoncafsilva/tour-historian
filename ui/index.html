@@ -16,6 +16,7 @@
            font-size: .75rem; font-weight: 600; color: #fff; }
   .sql { background:#2563eb; } .rag { background:#7c3aed; }
   .clarify { background:#d97706; } .refuse { background:#dc2626; }
+  .error { background:#4b5563; }
   .card { border: 1px solid #8884; border-radius: .5rem; padding: 1rem; margin: 1rem 0; }
   pre { white-space: pre-wrap; margin: .5rem 0; }
   .meta { font-size: .8rem; opacity: .8; }
@@ -43,7 +44,9 @@ f.addEventListener('submit', async (e) => {
   try {
     const r = await fetch('/ask', { method:'POST', headers:{'Content-Type':'application/json'},
                                     body: JSON.stringify({ question }) });
-    const a = await r.json();
+    const a = r.ok ? await r.json()
+                   : { route:'error', text:'HTTP ' + r.status + ': ' + (await r.text()),
+                       why:'the service returned an error' };
     card.innerHTML = '<b>' + escapeHtml(question) + '</b>'
       + ' <span class="badge ' + a.route + '">' + a.route + (a.refused ? ' · refused' : '') + '</span>'
       + '<pre>' + escapeHtml(a.text) + '</pre>'
