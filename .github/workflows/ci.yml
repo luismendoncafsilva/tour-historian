@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 3.12: data/build_db.py uses f-strings that 3.10 can't parse, and chromadb
+      # has no 3.13 wheels yet.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install pytest-cov httpx python-dotenv
+
+      # The raw CSVs are committed, so this needs no network.
+      - name: Build the DuckDB store
+        run: python -m data.build_db
+
+      # No ANTHROPIC_API_KEY in CI: the handful of live-API tests skip themselves,
+      # everything else runs offline against fakes.
+      - name: Tests + coverage gate
+        run: |
+          python -m pytest -q --cov=src/tour_historian --cov-report=term-missing \
+            --cov-fail-under=50
