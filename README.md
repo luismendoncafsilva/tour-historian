@@ -98,7 +98,7 @@ make serve      # http://localhost:8000
 | Adversarial → refusal | 100% (9/9) |
 | Routing accuracy | 100% |
 
-44 pytest tests pass. (SQL generation is non-deterministic — the SQL slice can wobble a point
+146 pytest tests pass (99% line coverage of `src/tour_historian`). (SQL generation is non-deterministic — the SQL slice can wobble a point
 run-to-run on hard lookups; the golden set is the regression guard.)
 
 ## How it's built
@@ -125,7 +125,8 @@ src/tour_historian/
   guardrails.py  field-bound groundedness + answerability + cross-era policy
   app.py         FastAPI service
 evals/           golden.jsonl (hand-verified) + run.py (per-slice scorer)
-tests/           44 pytest tests (cleaning, facts, SQL guard, guardrails, entity, router)
+tests/           146 pytest tests (cleaning, facts, SQL guard, guardrails, entity, router,
+                 corpus, orchestrator, retrieval, index build, API — LLM/Chroma faked)
 ui/              minimal chat frontend
 ```
 

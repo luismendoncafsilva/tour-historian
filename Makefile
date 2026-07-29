@@ -1,4 +1,4 @@
-.PHONY: install build index eval serve test
+.PHONY: install build index eval serve test cov
 
 install:
 	python -m pip install -r requirements.txt
@@ -17,3 +17,6 @@ serve:
 
 test:
 	python -m pytest -q
+
+cov:
+	python -m pytest -q --cov=src/tour_historian --cov-report=term-missing
