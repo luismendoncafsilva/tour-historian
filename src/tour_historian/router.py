@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from .config import load_config
+from .llm import complete
 
 Route = Literal["sql", "rag", "clarify", "refuse"]
 
@@ -40,16 +41,7 @@ class RouteDecision:
 
 
 def route(question: str) -> RouteDecision:
-    import anthropic
-
-    cfg = load_config()
-    client = anthropic.Anthropic(api_key=cfg.anthropic_api_key)
-    msg = client.messages.create(
-        model=cfg.models.llm_router, max_tokens=120,
-        system=_SYSTEM, messages=[{"role": "user", "content": question}],
-    )
-    from .llm import strip_fences, text_of
-    text = strip_fences(text_of(msg))
+    text = complete(load_config().models.llm_router, _SYSTEM, question, max_tokens=120)
     try:
         data = json.loads(text)
         r = data.get("route", "clarify")

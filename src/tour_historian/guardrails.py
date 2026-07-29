@@ -13,49 +13,24 @@ import re
 
 from .config import load_config
 from .facts import Field
+from .text import normalize_number
 
 _NUM = re.compile(r"\d[\d,.':]*\d|\d")
 # "8 seconds [e1989M.margin_seconds]" -> ("8", "e1989M.margin_seconds")
 _CITED = re.compile(r"([\d,.':]+)\s*(?:[A-Za-z%]+\s*)?\[([A-Za-z0-9_.]+)\]")
 
 
-def _to_seconds(token: str) -> str | None:
-    """H:MM:SS or M:SS -> integer seconds string; else None."""
-    if ":" not in token:
-        return None
-    parts = token.split(":")
-    try:
-        nums = [int(p) for p in parts]
-    except ValueError:
-        return None
-    secs = 0
-    for n in nums:
-        secs = secs * 60 + n
-    return str(secs)
-
-
-def _norm(token: str) -> str:
-    """Canonical numeric string: times -> seconds, strip separators/ordinals."""
-    token = token.strip().rstrip("stndrh")  # 3rd, 1st, 8s
-    as_secs = _to_seconds(token)
-    if as_secs is not None:
-        return as_secs
-    cleaned = token.replace(",", "").replace("'", "").replace(" ", "")
-    if cleaned.endswith(".0"):
-        cleaned = cleaned[:-2]
-    try:
-        f = float(cleaned)
-        return str(int(f)) if f.is_integer() else str(f)
-    except ValueError:
-        return cleaned
-
-
 def _norm_field(f: Field) -> str:
-    return _norm(str(f.value))
+    return normalize_number(str(f.value))
 
 
 def _strip_citations(text: str) -> str:
     return _CITED.sub(" ", text)
+
+
+def uncited_numbers(text: str) -> set[str]:
+    """Every number in `text` that is not attached to a [citation] tag."""
+    return set(_NUM.findall(_strip_citations(text)))
 
 
 def grounded(answer_text: str, fields: dict[str, Field],
@@ -64,11 +39,11 @@ def grounded(answer_text: str, fields: dict[str, Field],
     an allowed free number (SQL filter constant or declared COUNT/SUM/RANK result)."""
     for raw, cid in _CITED.findall(answer_text):
         f = fields.get(cid)
-        if f is None or _norm(raw) != _norm_field(f):
+        if f is None or normalize_number(raw) != _norm_field(f):
             return False
-    free = {_norm(n) for n in free_numbers}
-    for m in _NUM.findall(_strip_citations(answer_text)):
-        if _norm(m) not in free:
+    free = {normalize_number(n) for n in free_numbers}
+    for m in uncited_numbers(answer_text):
+        if normalize_number(m) not in free:
             return False
     return True
 

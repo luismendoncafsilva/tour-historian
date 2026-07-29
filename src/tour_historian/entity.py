@@ -13,7 +13,7 @@ from functools import lru_cache
 from rapidfuzz import fuzz
 
 from .config import load_config
-from .db import open_query_conn
+from .db import query_conn
 
 # Nicknames and common spellings -> a fragment of the canonical uppercase name.
 ALIASES: dict[str, str] = {
@@ -43,11 +43,10 @@ def fold(text: str) -> str:
 
 @lru_cache(maxsize=1)
 def _riders(db_path: str) -> tuple[str, ...]:
-    conn = open_query_conn(db_path)
-    try:
-        rows = conn.execute("SELECT DISTINCT rider FROM riders WHERE rider IS NOT NULL").fetchall()
-    finally:
-        conn.close()
+    with query_conn(db_path) as conn:
+        rows = conn.execute(
+            "SELECT DISTINCT rider FROM riders WHERE rider IS NOT NULL"
+        ).fetchall()
     return tuple(r[0] for r in rows)
 
 

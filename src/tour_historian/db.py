@@ -7,6 +7,9 @@ layer on top of this engine layer.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+
 import duckdb
 
 from .config import load_config
@@ -26,3 +29,13 @@ def open_query_conn(db_path: str | None = None) -> duckdb.DuckDBPyConnection:
     )
     # Note: DuckDB has no `statement_timeout` config; the query timeout is enforced
     # in tools/sql.run_sql via a watchdog thread calling conn.interrupt().
+
+
+@contextmanager
+def query_conn(db_path: str | None = None) -> Iterator[duckdb.DuckDBPyConnection]:
+    """open_query_conn() as a context manager, so callers never leak a connection."""
+    conn = open_query_conn(db_path)
+    try:
+        yield conn
+    finally:
+        conn.close()

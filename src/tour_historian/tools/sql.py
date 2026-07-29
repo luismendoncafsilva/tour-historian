@@ -15,7 +15,9 @@ import sqlglot
 from sqlglot import exp
 
 from ..config import load_config
-from ..db import open_query_conn
+from ..db import query_conn
+from ..llm import complete
+from ..text import format_number
 
 
 class UnsafeSQL(ValueError):
@@ -113,25 +115,17 @@ def _numbers_from_rows(rows: list[tuple]) -> set[str]:
     for row in rows:
         for v in row:
             if isinstance(v, (int, float)):
-                out.add(str(int(v)) if float(v).is_integer() else str(v))
+                out.add(format_number(v))
     return out
 
 
 def generate_sql(question: str, previous_error: str | None = None) -> str:
     """LLM step (Anthropic). Separated from the guard so the guard is testable offline."""
-    import anthropic
-
-    cfg = load_config()
-    client = anthropic.Anthropic(api_key=cfg.anthropic_api_key)
     user = question if not previous_error else (
         f"{question}\n\nYour previous SQL failed with: {previous_error}\nFix it."
     )
-    msg = client.messages.create(
-        model=cfg.models.llm_sql, max_tokens=500,
-        system=_SYSTEM, messages=[{"role": "user", "content": user}],
-    )
-    from ..llm import strip_fences, text_of
-    return strip_fences(text_of(msg)).rstrip(";")
+    sql = complete(load_config().models.llm_sql, _SYSTEM, user, max_tokens=500)
+    return sql.rstrip(";")
 
 
 def _execute_with_timeout(conn, sql: str, timeout_s: float):
@@ -150,9 +144,8 @@ def _execute_with_timeout(conn, sql: str, timeout_s: float):
 def run_sql(question: str, max_retries: int = 1) -> SqlResult:
     """Generate -> guard -> execute (with a watchdog timeout), one self-correction retry."""
     cfg = load_config()
-    conn = open_query_conn()
     error: str | None = None
-    try:
+    with query_conn() as conn:
         for _ in range(max_retries + 1):
             sql = generate_sql(question, error)
             try:
@@ -162,5 +155,3 @@ def run_sql(question: str, max_retries: int = 1) -> SqlResult:
             except Exception as e:  # noqa: BLE001 - feed the error back for one retry
                 error = f"{type(e).__name__}: {e}"
         raise UnsafeSQL(f"could not produce a safe, valid query: {error}")
-    finally:
-        conn.close()
